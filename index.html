@@ -187,7 +187,13 @@ article h3{font-size:clamp(13px,2vw,16px);margin:0 0 12px}
 <div id="people" hidden><h3>Peserta perjalanan dinas</h3><p>Peserta pertama menjadi pelaksana utama. Kosongkan semua nominal untuk membagi biaya sama rata.</p><div id="rowsSPD"></div><button type="button" id="addSPD">+ Tambah peserta</button><p id="warnSPD" style="color:#994200" role="status"></p></div><label>Cara pembayaran</label>
 <select id="bayar"><option value="tunai">Tunai</option><option value="bosp">Transfer dari rekening BOSP</option><option value="pribadi">Transfer ke/dari rekening pribadi</option></select>
 <div id="extra"></div><div id="tripFields" hidden></div>
-<div id="oldProfile" hidden><p>Transaksi ini memakai identitas sekolah saat disimpan.</p><button id="applyProfile">Gunakan profil terbaru</button></div><div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button id="simpan" class="on">Simpan transaksi</button><button data-go="docs">Lihat dokumen →</button><button id="baru">Transaksi baru</button></div><div id="msg" class="mut" style="margin-top:6px"></div>
+<input type="hidden" id="prUID"><input type="hidden" id="prSource">
+<div id="prLinkBox"><label for="prLink">Proposal kegiatan terkait</label><select id="prLink"></select><p class="mut">Pilih kegiatan yang telah disimpan pada Honor narasumber. Dokumen mengikuti perubahan pada transaksi asal.</p></div>
+<div id="prBox" hidden><h2>Program / Proposal kegiatan</h2><p class="mut">Teks contoh abu-abu digunakan jika kolom kosong. Lengkapi referensi RKAS dan sesuaikan isinya sebelum dicetak.</p>
+<div id="prFields"></div><button id="prFill">Salin contoh untuk disunting</button>
+<h3>Rencana anggaran biaya</h3><p class="mut">Honor mengikuti nominal bruto. Tambahkan biaya lain sesuai RKAS. RAB tidak menambah transaksi.</p>
+<div id="prRows"></div><button id="prAdd">＋ Tambah rincian</button><p id="prTotal"></p><button id="prView" class="on">Lihat proposal</button></div>
+<style>.prRow,#prFields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr));gap:9px;align-items:end;margin:12px 0}.prRow{padding:12px;background:#eff8f5;border-radius:10px}.prRow label,#prFields label{display:block;min-width:0}#prTotal{font-weight:bold;color:#08614d}#prFields textarea{min-height:112px}#prFields textarea::placeholder{color:#62716e}</style><div id="oldProfile" hidden><p>Transaksi ini memakai identitas sekolah saat disimpan.</p><button id="applyProfile">Gunakan profil terbaru</button></div><div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button id="simpan" class="on">Simpan transaksi</button><button data-go="docs">Lihat dokumen →</button><button id="baru">Transaksi baru</button></div><div id="msg" class="mut" style="margin-top:6px"></div>
 </div>
 <div>
 <div class="card"><h2>2. Pemeriksaan otomatis</h2><div id="flags"></div></div>
@@ -214,7 +220,7 @@ lomba:{pen:"Panitia penyelenggara",docs:[["Kwitansi dari panitia","Pihak luar"],
 tukang:{pen:"Nama tukang / mandor",docs:[["Kwitansi","Bersama"],["Daftar hadir pekerja","Sekolah"],["KTP pekerja","Pihak luar"],["Daftar penerima / rincian upah harian (jika lebih dari 1 pekerja)","Sekolah"],["Foto sebelum, saat, dan sesudah perbaikan","Lapangan"]]},
 guru:{pen:"Nama penerima kwitansi",docs:[["Kwitansi honor","Sekolah"],["Daftar penerima honor (usulan, bukan syarat dari paparan)","Sekolah"]]},
 ekskul:{pen:"Nama pelatih",docs:[["Kwitansi honor (ditandatangani pelatih)","Bersama"],["MoU / PKS pelatih","Bersama"],["Lisensi pelatih (jika ada)","Pihak luar"],["KTP / NPWP pelatih","Pihak luar"],["Daftar hadir pelatih","Sekolah"],["Daftar hadir siswa","Sekolah"],["Materi / silabus kegiatan (belum dibuat aplikasi)","Sekolah"],["Foto kegiatan","Lapangan"],["Jadwal kegiatan ekstrakurikuler","Sekolah"]]},
-narsum:{pen:"Nama narasumber",docs:[["Kwitansi honor (ditandatangani narasumber)","Bersama"],["Permohonan narasumber","Sekolah"],["Surat tugas dari organisasi profesi (APSI) atau Disdik","Pihak luar"],["Identitas narasumber (KTP / NPWP)","Pihak luar"],["Undangan","Sekolah"],["Daftar hadir","Sekolah"],["Notula / jurnal kegiatan","Sekolah"],["Foto kegiatan","Lapangan"],["Program / proposal kegiatan (belum dibuat aplikasi)","Sekolah"]]},
+narsum:{pen:"Nama narasumber",docs:[["Kwitansi honor (ditandatangani narasumber)","Bersama"],["Permohonan narasumber","Sekolah"],["Surat tugas dari organisasi profesi (APSI) atau Disdik","Pihak luar"],["Identitas narasumber (KTP / NPWP)","Pihak luar"],["Undangan","Sekolah"],["Daftar hadir","Sekolah"],["Notula / jurnal kegiatan","Sekolah"],["Foto kegiatan","Lapangan"],["Program / proposal kegiatan","Sekolah"]]},
 cetak:{pen:"Nama toko / percetakan",docs:[["Kwitansi (sebut jenis penggandaan atau penjilidan)","Pihak luar"],["Nota / faktur pembelian dari toko (rinci per lembar)","Pihak luar"],["Rincian penggandaan dan cetak (usulan, bukan syarat dari paparan)","Sekolah"]]},
 daya:{pen:"Nama penyedia (PLN, PDAM, penyedia internet)",docs:[["Kwitansi / resi pembayaran","Pihak luar"],["Bukti pembayaran retribusi atau bukti transfer dari rekening BOSP","Pihak luar"],["Nota (jika membeli dari konter, misalnya paket data internet)","Pihak luar"],["Rekap pembayaran langganan (usulan, bukan syarat dari paparan)","Sekolah"]]},
 barang:{pen:"Nama toko / penyedia",docs:[["Kwitansi toko (cap dan TTD toko)","Pihak luar"],["Nota/faktur pembelian dari toko (berkop, lengkap)","Pihak luar"],["Foto barang (jumlah dan jenis terlihat)","Lapangan"],["Foto bergeotag saat pembelian (jika nota tidak berkop)","Lapangan"],["Buku penerimaan dan penyerahan barang (khusus ATK)","Sekolah"]]},
@@ -334,7 +340,7 @@ function syncPeople(){
  const missing=staff().filter(u=>!u.rank||!u.j).map(u=>u.n)
  $('warnSPD').textContent=missing.length?'Lengkapi jabatan dan pangkat untuk '+missing.join(', ')+'. Isi tanda – jika tidak berlaku.':''
 }
-function render(){
+function render(){propSync();
  syncPeople()
 
 if($('staffCount'))$('staffCount').textContent=staff().length?'1 SPPD · '+(staff().length-1)+' pengikut · '+staff().length+' LPT':'Isi daftar petugas untuk membuat LPT per orang.';
@@ -371,9 +377,9 @@ $("list").innerHTML=l;
 $("prog").innerHTML='<div>'+done+' dari '+d.length+' dokumen lengkap</div><div class="bar"><i style="width:'+(100*done/d.length)+'%"></i></div>';
 [].forEach.call($("list").querySelectorAll("input"),function(e){e.onchange=function(){chk[e.dataset.k]=e.checked;render()}});
 doc()}
-var G={modal:[["urp","Undangan rapat"],["hadir","Daftar hadir"],["notula","Notula rapat"],["spm","Surat pemesanan"],["ban","BA negosiasi"],["stpm","Surat tugas pemeriksaan"],["bhp","BA hasil pemeriksaan"],["bast","BAST"],["inv","Catatan inventaris"]],sewa:[["rsw","Rincian sewa dan pajak"]],trsiswa:[["kw","Kwitansi transport"],["dts","Daftar siswa penerima"]],lomba:[["dpl","Daftar peserta lomba"],["stp","Surat tugas peserta"]],tukang:[["kw","Kwitansi"],["hpk","Daftar hadir pekerja"],["rup","Rincian upah"]],guru:[["kw","Kwitansi honor"],["dph","Daftar penerima honor"]],ekskul:[["kwh","Kwitansi honor"],["pks","MoU / PKS (draf)"],["hpl","Daftar hadir pelatih"],["hsw","Daftar hadir siswa"],["jdw","Jadwal ekskul"]],narsum:[["kwh","Kwitansi honor"],["mohon","Permohonan narasumber"],["und","Undangan"],["hadir","Daftar hadir"],["notula","Notula / laporan kegiatan"]],cetak:[["rincian","Rincian penggandaan / cetak"]],daya:[["rekap","Rekap pembayaran langganan"]],barang:[["bpb","Buku penerimaan dan penyerahan barang"]],konsumsi:[["und","Undangan"],["hadir","Daftar hadir"],["terima","Daftar penerima konsumsi"],["notula","Notula / laporan kegiatan"]],dinas:[["kwd","Kwitansi sekolah (per orang)"],["st","Surat tugas"],["sppd","SPPD"],["lpt","LPT"],["terima","Daftar penerima"]]};
+var G={modal:[["urp","Undangan rapat"],["hadir","Daftar hadir"],["notula","Notula rapat"],["spm","Surat pemesanan"],["ban","BA negosiasi"],["stpm","Surat tugas pemeriksaan"],["bhp","BA hasil pemeriksaan"],["bast","BAST"],["inv","Catatan inventaris"]],sewa:[["rsw","Rincian sewa dan pajak"]],trsiswa:[["kw","Kwitansi transport"],["dts","Daftar siswa penerima"]],lomba:[["dpl","Daftar peserta lomba"],["stp","Surat tugas peserta"]],tukang:[["kw","Kwitansi"],["hpk","Daftar hadir pekerja"],["rup","Rincian upah"]],guru:[["kw","Kwitansi honor"],["dph","Daftar penerima honor"]],ekskul:[["kwh","Kwitansi honor"],["pks","MoU / PKS (draf)"],["hpl","Daftar hadir pelatih"],["hsw","Daftar hadir siswa"],["jdw","Jadwal ekskul"]],narsum:[["kwh","Kwitansi honor"],["proposal","Proposal kegiatan"],["mohon","Permohonan narasumber"],["prInvite","Undangan narasumber"],["und","Undangan peserta"],["prTeam","Surat tugas panitia"],["hadir","Daftar hadir peserta"],["prSpeaker","Daftar hadir narasumber"],["prPlan","Susunan acara"],["notula","Notula"],["prReport","Laporan pelaksanaan"]],cetak:[["rincian","Rincian penggandaan / cetak"]],daya:[["rekap","Rekap pembayaran langganan"]],barang:[["bpb","Buku penerimaan dan penyerahan barang"]],konsumsi:[["und","Undangan"],["hadir","Daftar hadir"],["terima","Daftar penerima konsumsi"],["notula","Notula / laporan kegiatan"]],dinas:[["kwd","Kwitansi sekolah (per orang)"],["st","Surat tugas"],["sppd","SPPD"],["lpt","LPT"],["terima","Daftar penerima"]]};
 var cur={barang:0,konsumsi:0,dinas:0,daya:0,cetak:0,narsum:0,ekskul:0,guru:0,tukang:0,trsiswa:0,lomba:0,sewa:0,modal:0},PB='<div style="page-break-after:always;margin:24px 0;border-top:1px dashed #999"></div>';
-function V(i){return $(i).value}
+var propContext=null;function V(i){return propContext?String(propContext[i]||''):$(i).value}
 function amts(){var a=nm(),t=+V("nom")||0,ex=a.some(function(x){return x.amt>0});if(ex)return a.map(function(x){return x.amt||0});var k=a.length||1,b=Math.floor(t/k);return a.map(function(x,i){return i===0?t-b*(k-1):b})}
 function dot(x,d){return x?esc(x):(d===undefined?"……………":d)}
 function nm(){return V("nama").split("\n").filter(l=>l.trim()).map(function(l,i){var p=l.split(";").map(function(x){return x.trim()});return {n:p[0]||(V('jenis')==='dinas'&&i===0?V('penyedia').trim():''),j:p[1]||"",nip:p[2]||"",rank:p[4]||"",amt:+((p[3]||"").replace(/\D/g,""))||0}}).filter(function(x){return x.n})}
@@ -386,7 +392,7 @@ function jd(t,u){return '<h3 style="text-align:center;margin:0"><u>'+t+'</u></h3
 function tt(){return '<div class="sig"><div></div><div>'+esc(V("kota")||"Kota")+', '+tgl()+'<br>Kepala '+sk()+'<br><br><br><br><u>'+dot(V("ks"))+'</u>'+nip("nipKS")+'</div></div>'}
 function ttd(pn){return '<div class="sig"><div>Setuju dibayar<br>Kepala '+sk()+'<br><br><br><br><u>'+dot(V("ks"))+'</u>'+nip("nipKS")+'</div><div>Bendahara BOSP<br><br><br><br><br><u>'+dot(V("bd"))+'</u>'+nip("nipBD")+'</div><div>Penerima<br><br><br><br><br><u>'+dot(pn||V("penyedia"))+'</u></div></div>'}
 function tabel(h,r){return '<table><tr>'+h.map(function(x){return '<th>'+x+'</th>'}).join('')+'</tr>'+r.map(function(x){return '<tr>'+x.map(function(c){return '<td>'+c+'</td>'}).join('')+'</tr>'}).join('')+'</table>'}
-function rows(f){var a=nm(),m=+(($("jml")||{}).value)||10,o=[];if(a.length)a.forEach(function(x,i){o.push(f(x,i+1))});else for(var i=1;i<=Math.min(m,40);i++)o.push(f({n:"",j:"",nip:""},i));return o}
+function rows(f){var a=nm(),m=V("jenis")==="narsum"?(+pv("count")||10):+(($("jml")||{}).value)||10,o=[];if(a.length)a.forEach(function(x,i){o.push(f(x,i+1))});else for(var i=1;i<=Math.min(m,V("jenis")==="narsum"?500:40);i++)o.push(f({n:"",j:"",nip:""},i));return o}
 function info(){return 'Kegiatan: '+dot(V("uraian"))+'<br>Hari/tanggal: '+hr()+'<br>Tempat: '+dot(V("tempat"))+'<br>Pukul: '+dot(V("jam"))}
 var D={
 urp:function(){return kop()+'<p>Nomor: '+dot(V("nosur"))+'<br>Lampiran: -<br>Perihal: <b>Undangan Rapat Persiapan Pengadaan</b></p><p>Yth. Bapak/Ibu (daftar terlampir)<br>di tempat</p><p>Dengan hormat, kami mengundang Bapak/Ibu untuk hadir pada rapat persiapan pengadaan <b>'+dot(V("uraian"))+'</b>:</p><p style="margin-left:20px">Hari/tanggal: '+hr()+'<br>Tempat: '+dot(V("tempat"))+'<br>Pukul: '+dot(V("jam"))+'</p><p>Demikian undangan ini kami sampaikan. Atas kehadiran Bapak/Ibu, kami ucapkan terima kasih.</p>'+tt()},
@@ -418,10 +424,108 @@ sppd:function(){return travel("sppd")},
 lpt:function(){return travel("lpt")},
 terima:function(){var j=V("jenis"),n=+V("nom")||0,am=amts();return kop()+jd(j==="konsumsi"?"DAFTAR PENERIMA KONSUMSI":"DAFTAR PENERIMA","Kegiatan: "+dot(V("uraian"))+"<br>"+hr())+tabel(["No","Nama","Jabatan",j==="konsumsi"?"Jumlah porsi":"Jumlah diterima (Rp)","Tanda tangan"],rows(function(x,i){var v=nm().length?am[i-1]:0;return [i,dot(x.n,"&nbsp;"),dot(x.j,"&nbsp;"),(j==="dinas"&&v)?rp(v):"",""]}))+(n?'<p>Total dibayarkan: <b>'+rp(n)+'</b></p>':"")+tt()},
 hadir:function(){return kop()+jd("DAFTAR HADIR",info())+tabel(["No","Nama","Jabatan","Tanda tangan"],rows(function(x,i){return [i,dot(x.n,"&nbsp;"),dot(x.j,"&nbsp;"),""]}))+tt()},
-und:function(){return kop()+'<p>Nomor: '+dot(V("nosur"))+'<br>Lampiran: -<br>Perihal: <b>Undangan</b></p><p>Yth. Bapak/Ibu (daftar terlampir)<br>di tempat</p><p>Dengan hormat, kami mengundang Bapak/Ibu untuk hadir pada kegiatan berikut:</p><p style="margin-left:20px">'+info()+'</p><p>Demikian undangan ini kami sampaikan. Atas perhatian dan kehadiran Bapak/Ibu, kami ucapkan terima kasih.</p>'+tt()},
+und:function(){return kop()+'<p>Nomor: '+dot(V("jenis")==="narsum"?pv("participant"):V("nosur"))+'<br>Lampiran: -<br>Perihal: <b>Undangan</b></p><p>Yth. Bapak/Ibu (daftar terlampir)<br>di tempat</p><p>Dengan hormat, kami mengundang Bapak/Ibu untuk hadir pada kegiatan berikut:</p><p style="margin-left:20px">'+info()+'</p><p>Demikian undangan ini kami sampaikan. Atas perhatian dan kehadiran Bapak/Ibu, kami ucapkan terima kasih.</p>'+tt()},
 notula:function(){return kop()+jd("NOTULA / LAPORAN KEGIATAN")+'<p>'+info()+'<br>Peserta: '+(nm().length||dot($("jml")?V("jml"):"","……"))+' orang<br>Pimpinan: Kepala '+sk()+'</p>'+tabel(["Uraian","Isi"],[["Pembukaan","<br><br>"],["Pembahasan / jalannya kegiatan","<br><br><br><br>"],["Hasil dan kesimpulan","<br><br><br>"],["Penutup","<br>"]])+'<p>Lampiran: foto kegiatan (memuat tanggal, jam, dan tempat/geotag), daftar hadir.</p><div class="sig"><div>Notulis<br><br><br><br><u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u></div><div>Kepala '+sk()+'<br><br><br><br><u>'+dot(V("ks"))+'</u>'+nip("nipKS")+'</div></div>'},
 bpb:function(){var r=[[tgl(),dot(V("uraian"),"&nbsp;"),"","","","",""]];for(var i=0;i<9;i++)r.push(["&nbsp;","","","","","",""]);return kop()+jd("BUKU PENERIMAAN DAN PENYERAHAN BARANG","Sumber dana: BOSP")+tabel(["Tanggal","Uraian barang","Satuan","Masuk","Keluar","Sisa","Paraf"],r)+tt()}
 };
+const propTypes={
+ 'Workshop / Pelatihan':['praktik terbimbing untuk mengubah materi menjadi perangkat yang siap dicoba','Menyusun satu perangkat kerja, mengujinya bersama rekan, dan memperbaikinya berdasarkan umpan balik'],
+ 'In House Training (IHT)':['pelatihan internal yang sesuai dengan kebutuhan kerja di sekolah','Menyepakati cara kerja bersama dan menyusun rencana penerapannya di tiap kelas'],
+ KKG:['kesempatan untuk membahas kesulitan belajar yang ditemui guru di kelas','Membandingkan strategi mengajar dan menyusun contoh pembelajaran yang dapat diuji di kelas'],
+ Sosialisasi:['penjelasan bersama agar informasi diterima secara konsisten','Menjelaskan pokok informasi dan menyepakati langkah tindak lanjut setiap pihak'],
+ Seminar:['ruang untuk menelaah gagasan dan pengalaman narasumber','Mengidentifikasi praktik yang relevan dan merumuskan rekomendasi bagi sekolah'],
+ 'Bimbingan teknis':['pendampingan langkah demi langkah untuk menerapkan prosedur secara tepat','Mempraktikkan prosedur dan memeriksa hasilnya menggunakan contoh kasus'],
+ 'Kegiatan lainnya':['koordinasi untuk menindaklanjuti kebutuhan peserta','Menetapkan hasil yang ingin dicapai dan membagi tanggung jawab tindak lanjut']
+}
+const pf={kind:'Jenis kegiatan',theme:'Tema',target:'Sasaran peserta',count:'Jumlah peserta (bawaan dari daftar nama)',role:'Jabatan narasumber',org:'Instansi narasumber',chair:'Ketua pelaksana',chairID:'NIP ketua (opsional)',funding:'Sumber dana',year:'Tahun anggaran (bawaan dari tanggal kegiatan)',approved:'Tanggal proposal',intro:'Latar belakang',basis:'Dasar kegiatan / referensi RKAS',goal:'Tujuan',closing:'Penutup',plan:'Susunan acara · satu baris per sesi, misalnya 08.00 | Pembukaan',participant:'Nomor undangan peserta',invite:'Nomor undangan narasumber',assign:'Nomor surat tugas panitia',team:'Panitia · satu nama dan tugas per baris',result:'Hasil pelaksanaan',follow:'Tindak lanjut'}
+const propIds=Object.keys(pf).map(k=>'pr_'+k)
+const pv=k=>V('pr_'+k).trim()
+$('prFields').innerHTML=Object.entries(pf).map(([k,label])=>{
+ const id='pr_'+k
+ return '<label for="'+id+'">'+label+'</label>'+(k==='kind'?'<select id="'+id+'">'+Object.keys(propTypes).map(v=>'<option>'+v+'</option>').join('')+'</select>':['intro','basis','goal','closing','plan','team','result','follow'].includes(k)?'<textarea rows="3" id="'+id+'"></textarea>':'<input id="'+id+'" type="'+(k==='approved'?'date':['count','year'].includes(k)?'number':'text')+'" min="1">')
+}).join('')
+function defaults(){
+ const [a,b]=propTypes[pv('kind')]||Object.values(propTypes)[0],topic=pv('theme')||V('uraian')||'…'
+ return {intro:'Sekolah memerlukan '+a+'. Melalui kegiatan “'+topic+'”, peserta dapat membahas kebutuhan di lingkungan sekolah bersama narasumber.',basis:'RKAS '+(V('sek')||'…')+' tahun anggaran '+(pv('year')||V('tgl').slice(0,4)||'…')+', kegiatan / kode rekening …',goal:b+' dalam kegiatan “'+topic+'”.',closing:'Kami mengajukan rencana ini untuk mendapat persetujuan dan dukungan pelaksanaan '+pv('kind')+'. Ketua pelaksana akan mendokumentasikan kegiatan dan menyampaikan laporan kepada kepala sekolah.',plan:'… | Pembukaan\n… | Pemaparan materi\n… | Diskusi dan tindak lanjut\n… | Penutup',funding:'BOS Reguler',year:V('tgl').slice(0,4),count:String(nm().length||'')}
+}
+function rabAdd(values=['',1,'paket','']){
+ const row=document.createElement('div')
+ row.className='prRow'
+ row.innerHTML=['Uraian','Volume','Satuan','Harga satuan (Rp)'].map((l,i)=>'<label>'+l+'<input '+(i%2?'type="number" min="0" step="1"':'')+'></label>').join('')+'<strong></strong><button type="button">Hapus rincian</button>'
+ row.querySelectorAll('input').forEach((e,i)=>e.value=values[i]??'')
+ row.lastChild.onclick=()=>{row.remove();dirty=true;render()}
+ $('prRows').append(row)
+}
+function rabRead(){
+ const sum=+V('nom')||0,h=+(propContext?propContext.jmj:$('jmj')?.value)||1,div=h>0&&Number.isInteger(h)&&sum%h===0
+ const rows=[['Honor narasumber',div?h:1,div?'jam':'kegiatan',div?sum/h:sum]]
+ if(propContext){try{for(const row of JSON.parse(propContext.rabJSON||'[]'))if(Array.isArray(row)&&row.length===4)rows.push(row)}catch{}return rows}
+ for(const el of $('prRows').children){
+ const r=Array.from(el.querySelectorAll('input'),n=>n.value.trim())
+ el.querySelector('strong').textContent=rp(r[1]*r[3])
+ rows.push(r)
+ }
+ return rows
+}
+function propLoad(f={}){
+ $('prRows').replaceChildren()
+ try{for(const v of JSON.parse(f.rabJSON||'[]'))if(Array.isArray(v))rabAdd(v)}catch{}
+ $('pr_kind').value=f.pr_kind||Object.keys(propTypes)[0]
+}
+function propSync(){if(!G||!TRX)return;
+ const on=V('jenis')==='narsum'
+ $('prBox').hidden=!on
+ $('prLinkBox').hidden=on
+ const list=$('prLink'),prior=V('prSource')
+ list.replaceChildren(new Option('Tanpa proposal terkait',''))
+ for(const t of TRX||[]){
+ const f=t.d.f
+ if(f.jenis==='narsum'&&f.prUID)list.add(new Option([f.bpu,f.uraian,f.tgl].join(' · '),f.prUID))
+ }
+ if(prior&&!on&&!Array.from(list.options).some(o=>o.value===prior))list.add(new Option('Proposal asal tidak tersedia',prior))
+ list.value=prior
+ const j=V('jenis'),g=G[j]
+ if(!on){
+ const attached=!!prior&&Array.from(list.options).some(o=>o.value===prior&&o.text!=='Proposal asal tidak tersedia')
+ if(attached!==g.some(x=>x[0]==='prShared')){
+ if(attached)g.push(['prShared','Proposal terkait']);else g.pop()
+ cur[j]=0
+ }
+ return
+ }
+ const rows=rabRead()
+ $('prTotal').textContent='Honor '+rp(+V('nom')||0)+'  •  Total RAB '+rp(rows.reduce((s,r)=>s+r[1]*r[3],0))
+ for(const [k,v] of Object.entries(defaults()))$('pr_'+k).placeholder=v
+}
+$('prAdd').onclick=()=>{rabAdd();dirty=true;render()}
+$('prBox').oninput=()=>render()
+$('prLink').onchange=()=>{$('prSource').value=V('prLink');dirty=true;render()}
+function proposal(){
+ const d=defaults(),v=k=>dot(pv(k)||d[k]).replace(/\n/g,'<br>'),name=dot(V('uraian')),rows=rabRead(),total=rows.reduce((s,r)=>s+r[1]*r[3],0)
+ const part=(h,x)=>'<p><b>'+h+'</b><br>'+x+'</p>'
+ return '<h2>PROPOSAL KEGIATAN</h2><p style="text-align:center"><br><br>'+v('kind')+'</p><h2>'+name+'</h2><p style="text-align:center">'+v('theme')+'<br><br><br><br><br><br><br><br><b>'+sk()+'</b><br>'+dot(V('alamat'))+'<br>Tahun Anggaran '+v('year')+'</p>'+PB+
+ '<h3>PROGRAM KEGIATAN</h3>'+part('A. Latar Belakang',v('intro'))+part('B. Dasar Kegiatan',v('basis'))+part('C. Tujuan',v('goal'))+part('D. Nama dan Tema',name+'<br>Tema: '+v('theme'))+part('E. Waktu dan Tempat',hr()+', pukul '+dot(V('jam'))+'<br>'+dot(V('tempat')))+part('F. Peserta',v('target')+' · '+v('count')+' orang')+part('G. Narasumber',[dot(V('penyedia')),v('role'),v('org')].join(' · '))+PB+
+ '<h3>H. Susunan Acara</h3>'+schedule()+'<h3>I. Rencana Anggaran Biaya</h3><p>Sumber dana: '+v('funding')+'</p>'+tabel(['Uraian','Volume','Satuan','Harga satuan','Jumlah'],[...rows.map(r=>[dot(r[0]),dot(r[1]),dot(r[2]),rp(+r[3]),rp(r[1]*r[3])]),['<b>Total</b>','','','','<b>'+rp(total)+'</b>']])+part('J. Penutup',v('closing'))+'<p style="text-align:right">'+dot(V('kota'))+', '+longDate(pv('approved'))+'</p><div class="sig"><div>Mengetahui,<br>Kepala Sekolah<br><br><br><br>'+dot(V('ks'))+nip('nipKS')+'</div><div>Ketua Pelaksana<br><br><br><br><br>'+v('chair')+(pv('chairID')?'<br>NIP. '+v('chairID'):'')+'</div></div>'
+}
+function schedule(){return tabel(['Waktu','Acara'],(pv('plan')||defaults().plan).split('\n').filter(Boolean).map(l=>{const a=l.split('|');return a.length>1?[dot(a.shift()),dot(a.join('|'))]:['–',dot(l)]}))}
+Object.assign(D,{
+ proposal,prShared:()=>{
+ const t=TRX.find(t=>t.d.f.prUID===V('prSource')&&t.d.f.jenis==='narsum')
+ if(!t)return '<p>Proposal asal tidak tersedia.</p>'
+ propContext=t.d.f
+ try{return proposal()}finally{propContext=null}
+ },
+ prPlan:()=>kop()+jd('SUSUNAN ACARA',dot(V('uraian')))+'<p>'+info()+'</p>'+schedule(),
+ prInvite:()=>kop()+'<p>Nomor: '+dot(pv('invite'))+'<br>Perihal: Undangan narasumber</p><p>Yth. '+dot(V('penyedia'))+'<br>'+dot(pv('org'))+'</p><p>Dengan hormat, kami mengundang Bapak/Ibu sebagai narasumber pada kegiatan berikut.</p><p>'+info()+'</p><p>Tema: '+dot(pv('theme'))+'</p><p>Atas kesediaan Bapak/Ibu, kami mengucapkan terima kasih.</p>'+tt(),
+ prTeam:()=>kop()+jd('SURAT TUGAS PANITIA','Nomor: '+dot(pv('assign')))+'<p>Kepala '+sk()+' menugaskan panitia berikut untuk menyiapkan, melaksanakan, dan melaporkan kegiatan.</p><p>Ketua: '+dot(pv('chair'))+'<br>'+dot(pv('team')).replace(/\n/g,'<br>')+'</p><p>'+info()+'</p>'+tt(),
+ prSpeaker:()=>kop()+jd('DAFTAR HADIR NARASUMBER',dot(V('uraian')))+'<p>'+info()+'</p>'+tabel(['Nama','Jabatan','Instansi','Tanda tangan'],[[dot(V('penyedia')),dot(pv('role')),dot(pv('org')),'<br><br><br>']])+tt(),
+ prReport:()=>kop()+jd('LAPORAN PELAKSANAAN KEGIATAN',dot(V('uraian')))+'<p>'+info()+'</p><p>Narasumber: '+dot(V('penyedia'))+'</p><p><b>Hasil pelaksanaan</b><br>'+dot(pv('result')).replace(/\n/g,'<br>')+'</p><p><b>Tindak lanjut</b><br>'+dot(pv('follow')).replace(/\n/g,'<br>')+'</p><p>Ketua Pelaksana<br><br><br><br>'+dot(pv('chair'))+'</p>'
+})
+
+$('prFill').onclick=()=>{for(const [k,v] of Object.entries(defaults()))if(!pv(k))$('pr_'+k).value=v;dirty=true;render()}
+$('prView').onclick=()=>{cur.narsum=G.narsum.findIndex(x=>x[0]==='proposal');doc();go('docs')}
+for(const e of [...$('prFields').children])if(e.tagName==='LABEL'){const input=e.nextElementSibling;e.append(input)}
+
 function doc(){
 const trip=V("jenis")==="dinas";
 $("doc").classList.toggle("travel",trip);
@@ -437,28 +541,28 @@ $("jenis").onchange=function(){$("rek").value="";extra();fillRek();layout();rend
 extra();fillRek();
 var ALLF=["tgl","tgl2","nom","uraian","penyedia","tempat","jam","nosur","nama"],
 SHOW={modal:["tgl","nom","uraian","penyedia","tempat","jam","nosur","nama"],sewa:["tgl","nom","uraian","penyedia","tempat"],trsiswa:["tgl","nom","uraian","penyedia","tempat","nama"],lomba:["tgl","nom","uraian","penyedia","tempat","nosur","nama"],tukang:["tgl","tgl2","nom","uraian","penyedia","tempat","nama"],guru:["tgl","nom","uraian","penyedia","nama"],ekskul:["tgl","nom","uraian","penyedia","tempat","jam","nosur","nama"],narsum:["tgl","nom","uraian","penyedia","tempat","jam","nosur","nama"],cetak:["tgl","nom","uraian","penyedia"],daya:["tgl","nom","uraian","penyedia"],barang:["tgl","nom","uraian","penyedia"],konsumsi:["tgl","nom","uraian","penyedia","tempat","jam","nosur","nama"],dinas:["tgl","tgl2","nom","uraian","penyedia","tempat","jam","nosur","nama"]},
-LB={modal:{tgl:"Tanggal pengadaan / serah terima",nom:"Total harga (Rp)",uraian:"Barang atau judul buku yang dibeli",penyedia:"Nama penyedia / toko / penerbit",tempat:"Tempat rapat dan serah terima",jam:"Jam rapat",nosur:"Nomor surat (undangan / pemesanan)",nama:"Panitia / tim pemeriksa / peserta rapat (satu per baris: Nama; Jabatan; NIP)"},sewa:{tgl:"Tanggal sewa / pembayaran",nom:"Total sewa (Rp)",uraian:"Yang disewa dan keperluan (misal: sewa bus untuk FLS3N)",penyedia:"Nama penyedia sewa",tempat:"Lokasi kegiatan"},trsiswa:{tgl:"Tanggal lomba",nom:"Total transport (Rp)",uraian:"Nama lomba (misal: FLS3N tingkat kecamatan)",penyedia:"Penerima kwitansi (guru pembina)",tempat:"Lokasi lomba",nama:"Daftar siswa penerima (satu per baris: Nama; Kelas)"},lomba:{tgl:"Tanggal pembayaran",nom:"Total biaya pendaftaran (Rp)",uraian:"Nama lomba dan mata lomba",penyedia:"Panitia penyelenggara",tempat:"Lokasi lomba",nosur:"Nomor surat tugas peserta",nama:"Peserta lomba (satu per baris: Nama; Kelas; Mata lomba)"},tukang:{tgl:"Tanggal mulai bekerja",tgl2:"Tanggal selesai",nom:"Total upah (Rp)",uraian:"Pekerjaan yang dilakukan (kerusakan ringan)",penyedia:"Nama tukang / mandor (penerima kwitansi)",tempat:"Lokasi pekerjaan",nama:"Daftar pekerja (satu per baris: Nama; Peran; NIK)"},guru:{tgl:"Tanggal pembayaran",nom:"Total honor (Rp)",uraian:"Periode honor (misal: Januari 2027)",penyedia:"Nama penerima kwitansi",nama:"Daftar penerima honor (satu per baris: Nama; Jabatan; NUPTK/NIP)"},ekskul:{tgl:"Tanggal pembayaran",nom:"Honor bruto (Rp)",uraian:"Nama ekstrakurikuler dan periode",penyedia:"Nama pelatih",tempat:"Tempat latihan",jam:"Jam latihan",nosur:"Nomor MoU / PKS",nama:"Daftar siswa peserta (satu per baris: Nama; Kelas)"},narsum:{tgl:"Tanggal kegiatan",nom:"Honor bruto (Rp)",uraian:"Nama kegiatan",penyedia:"Nama narasumber",tempat:"Tempat kegiatan",nosur:"Nomor surat (permohonan / undangan)",nama:"Daftar peserta kegiatan (satu per baris: Nama; Jabatan)"},cetak:{tgl:"Tanggal penggandaan",uraian:"Yang digandakan atau dicetak (misal: soal PSAS, laporan)",penyedia:"Nama toko / percetakan"},daya:{tgl:"Tanggal pembayaran",uraian:"Jenis langganan dan periode (misal: listrik Januari)",penyedia:"Nama penyedia (PLN, PDAM, penyedia internet)"},barang:{tgl:"Tanggal pembelian",uraian:"Barang yang dibeli",penyedia:"Nama toko"},
+LB={modal:{tgl:"Tanggal pengadaan / serah terima",nom:"Total harga (Rp)",uraian:"Barang atau judul buku yang dibeli",penyedia:"Nama penyedia / toko / penerbit",tempat:"Tempat rapat dan serah terima",jam:"Jam rapat",nosur:"Nomor surat (undangan / pemesanan)",nama:"Panitia / tim pemeriksa / peserta rapat (satu per baris: Nama; Jabatan; NIP)"},sewa:{tgl:"Tanggal sewa / pembayaran",nom:"Total sewa (Rp)",uraian:"Yang disewa dan keperluan (misal: sewa bus untuk FLS3N)",penyedia:"Nama penyedia sewa",tempat:"Lokasi kegiatan"},trsiswa:{tgl:"Tanggal lomba",nom:"Total transport (Rp)",uraian:"Nama lomba (misal: FLS3N tingkat kecamatan)",penyedia:"Penerima kwitansi (guru pembina)",tempat:"Lokasi lomba",nama:"Daftar siswa penerima (satu per baris: Nama; Kelas)"},lomba:{tgl:"Tanggal pembayaran",nom:"Total biaya pendaftaran (Rp)",uraian:"Nama lomba dan mata lomba",penyedia:"Panitia penyelenggara",tempat:"Lokasi lomba",nosur:"Nomor surat tugas peserta",nama:"Peserta lomba (satu per baris: Nama; Kelas; Mata lomba)"},tukang:{tgl:"Tanggal mulai bekerja",tgl2:"Tanggal selesai",nom:"Total upah (Rp)",uraian:"Pekerjaan yang dilakukan (kerusakan ringan)",penyedia:"Nama tukang / mandor (penerima kwitansi)",tempat:"Lokasi pekerjaan",nama:"Daftar pekerja (satu per baris: Nama; Peran; NIK)"},guru:{tgl:"Tanggal pembayaran",nom:"Total honor (Rp)",uraian:"Periode honor (misal: Januari 2027)",penyedia:"Nama penerima kwitansi",nama:"Daftar penerima honor (satu per baris: Nama; Jabatan; NUPTK/NIP)"},ekskul:{tgl:"Tanggal pembayaran",nom:"Honor bruto (Rp)",uraian:"Nama ekstrakurikuler dan periode",penyedia:"Nama pelatih",tempat:"Tempat latihan",jam:"Jam latihan",nosur:"Nomor MoU / PKS",nama:"Daftar siswa peserta (satu per baris: Nama; Kelas)"},narsum:{tgl:"Tanggal kegiatan",nom:"Honor bruto (Rp)",uraian:"Nama kegiatan",penyedia:"Nama narasumber",tempat:"Tempat kegiatan",nosur:"Nomor surat permohonan narasumber",nama:"Daftar peserta kegiatan (satu per baris: Nama; Jabatan)"},cetak:{tgl:"Tanggal penggandaan",uraian:"Yang digandakan atau dicetak (misal: soal PSAS, laporan)",penyedia:"Nama toko / percetakan"},daya:{tgl:"Tanggal pembayaran",uraian:"Jenis langganan dan periode (misal: listrik Januari)",penyedia:"Nama penyedia (PLN, PDAM, penyedia internet)"},barang:{tgl:"Tanggal pembelian",uraian:"Barang yang dibeli",penyedia:"Nama toko"},
 konsumsi:{tgl:"Tanggal kegiatan",uraian:"Nama kegiatan",penyedia:"Nama penyedia konsumsi",tempat:"Tempat kegiatan",nosur:"Nomor surat undangan",nama:"Daftar peserta / penerima (satu per baris: Nama; Jabatan)"},
 dinas:{jam:"Waktu kegiatan",tgl:"Tanggal berangkat",tgl2:"Tanggal kembali (kosongkan jika 1 hari)",uraian:"Maksud perjalanan dinas",penyedia:"Penerima kwitansi (pelaksana utama)",tempat:"Tempat tujuan",nosur:"Nomor surat tugas",nama:"Petugas (satu orang per baris). Nama pertama menjadi pelaksana utama. Urutan isian — Nama; Jabatan; NIP; Jumlah Rp; Pangkat/Golongan. Biarkan kolom yang tidak diisi tetap di antara tanda titik koma."}};
 function layout(){var j=$("jenis").value;ALLF.forEach(function(id){var e=$(id),flat=e.parentElement.className.indexOf("card")>-1,on=SHOW[j].indexOf(id)>-1,l=e.previousElementSibling;if(flat){e.style.display=on?"":"none";l.style.display=on?"":"none"}else e.parentElement.style.display=on?"":"none";if(!l.dataset.o)l.dataset.o=l.textContent;if(on)l.textContent=LB[j][id]||l.dataset.o})}
-var LOCAL=false,LK="lpj_bosp_trx",COL=null,UID=null,TRX=[],loaded=null,FIELDS=["jenis","tgl","tgl2","nom","uraian","penyedia","bpu","rek","bayar","tempat","jam","nosur","nama","sek","kota","ks","bd","alamat","nipKS","nipBD",...tripFields.map(f=>f[0])];
+var LOCAL=false,LK="lpj_bosp_trx",COL=null,UID=null,TRX=[],loaded=null,FIELDS=[...propIds,"prUID","prSource","jenis","tgl","tgl2","nom","uraian","penyedia","bpu","rek","bayar","tempat","jam","nosur","nama","sek","kota","ks","bd","alamat","nipKS","nipBD",...tripFields.map(f=>f[0])];
 function num(b){var m=/(\d+)/.exec(b||"");return m?+m[1]:0}
 function pad(n,l){return String(n).padStart(l,"0")}
 function nextBpu(){var m=0;TRX.forEach(function(t){m=Math.max(m,num(t.id))});return "BPU "+pad(m+1,3)}
 function setMsg(t,c){var e=$("msg");e.textContent=t||"";e.style.color=c?"var(--"+c+")":""}
 function autoBpu(){if((COL||LOCAL)&&!loaded&&!$("bpu").dataset.t)$("bpu").value=nextBpu()}
 $("bpu").addEventListener("input",function(){this.dataset.t=1});
-function collect(){var o={};FIELDS.forEach(function(i){o[i]=V(i)});o.jml=($("jml")||{}).value||"";o.tamu=!!($("tamu")||{}).checked;o.jmj=($("jmj")||{}).value||"";o.stt=($("stt")||{}).value||"";o.gol=($("gol")||{}).value||"";o.hari=($("hari")||{}).value||"";o.tot=($("tot")||{}).value||"";o.sbl=($("sbl")||{}).value||"";o.jns=($("jns")||{}).value||"";o.upd=($("upd")||{}).value||"";o.kat=($("kat")||{}).value||"";var j=V("jenis"),c={};Object.keys(chk).forEach(function(k){if(k.indexOf(j)===0&&chk[k])c[k]=true});return {f:o,chk:c,nom:+V("nom")||0,at:Date.now()}}
+function collect(){var o={};if(V("jenis")==="narsum"){if(!V("prUID"))$("prUID").value=crypto.randomUUID();o.rabJSON=JSON.stringify(rabRead().slice(1))}FIELDS.forEach(function(i){o[i]=V(i)});if(V("jenis")!=="narsum"){o.prUID="";propIds.forEach(k=>delete o[k])}else o.prSource="";o.jml=($("jml")||{}).value||"";o.tamu=!!($("tamu")||{}).checked;o.jmj=($("jmj")||{}).value||"";o.stt=($("stt")||{}).value||"";o.gol=($("gol")||{}).value||"";o.hari=($("hari")||{}).value||"";o.tot=($("tot")||{}).value||"";o.sbl=($("sbl")||{}).value||"";o.jns=($("jns")||{}).value||"";o.upd=($("upd")||{}).value||"";o.kat=($("kat")||{}).value||"";var j=V("jenis"),c={};Object.keys(chk).forEach(function(k){if(k.indexOf(j)===0&&chk[k])c[k]=true});return {f:o,chk:c,nom:+V("nom")||0,at:Date.now()}}
 function lget(){try{return JSON.parse(localStorage.getItem(LK)||"{}")}catch(e){return {}}}
 function lput(o){try{localStorage.setItem(LK,JSON.stringify(o));return true}catch(e){return false}}
 function lload(){var o=lget();TRX=Object.keys(o).sort().map(function(k){return {id:k,d:o[k]}});hist();autoBpu();render()}
 function useLocal(){LOCAL=true;lload()}
-function simpan(){if(!V("tgl")||!V("uraian").trim()||!Number.isSafeInteger(+V("nom"))||+V("nom")<=0)return setMsg("Isi tanggal, uraian dan nominal rupiah bulat positif.","er");var n=num(V("bpu"));if(!n){setMsg("Isi nomor BPU dengan angka, misalnya BPU 001.","er");return}
+function simpan(){if(V("jenis")==="narsum"&&rabRead().slice(1).some(r=>!r[0]||!r[2]||+r[1]<=0||+r[3]<0||!r[3]||!Number.isSafeInteger(+r[1])||!Number.isSafeInteger(+r[3])||!Number.isSafeInteger(r[1]*r[3])))return setMsg("Lengkapi rincian RAB dengan volume dan harga bulat.","er");if(!V("tgl")||!V("uraian").trim()||!Number.isSafeInteger(+V("nom"))||+V("nom")<=0)return setMsg("Isi tanggal, uraian dan nominal rupiah bulat positif.","er");var n=num(V("bpu"));if(!n){setMsg("Isi nomor BPU dengan angka, misalnya BPU 001.","er");return}
 var id="t"+pad(n,4);if(TRX.some(function(t){return t.id===id})&&loaded!==id){setMsg("Nomor BPU ini sudah dipakai transaksi lain. Ubah nomor atau muat transaksi tersebut.","er");return}
 if(LOCAL||!COL){var o=lget();if(loaded&&loaded!==id)delete o[loaded];o[id]=collect();if(!lput(o)){setMsg("Penyimpanan di perangkat ini tidak tersedia pada browser Anda.","er");return}loaded=id;dirty=false;jumpToSaved=true;lload();setMsg("Tersimpan di perangkat ini: "+V("bpu"),"ok");return}
 COL.doc(id).set(collect()).then(function(){loaded=id;setMsg("Tersimpan di akun Anda: "+V("bpu"),"ok")},function(){useLocal();simpan()})}
-function loadTrx(t){delete $('people').dataset.source;chk={};var f=t.d.f||{};$("jenis").value=f.jenis||"barang";extra();fillRek();layout();FIELDS.forEach(function(i){if(i!=="jenis")$(i).value=f[i]||""});if($("jml"))$("jml").value=f.jml||10;if($("tamu"))$("tamu").checked=!!f.tamu;if($("jmj")){$("jmj").value=f.jmj||2;if($("stt"))$("stt").value=f.stt||"lain";if($("gol"))$("gol").value=f.gol||"5";if($("hari"))$("hari").value=f.hari||""}if($("upd"))$("upd").value=f.upd||"";if($("kat"))$("kat").value=f.kat||"buku";if($("tot")){$("tot").value=f.tot||"";$("sbl").value=f.sbl||"";if($("jns"))$("jns").value=f.jns||"negeri"}Object.keys(chk).forEach(function(k){if(k.indexOf($("jenis").value)===0)delete chk[k]});Object.keys(t.d.chk||{}).forEach(function(k){chk[k]=true});loaded=t.id;profileNotice();$("bpu").dataset.t=1;setMsg("Dimuat: "+(f.bpu||t.id),"ok");render();window.scrollTo(0,0)}
-function baru(){delete $('people').dataset.source;if(!discard())return;dirty=false;loaded=null;tripFields.forEach(([id])=>$(id).value="");extra();["tgl","tgl2","nom","uraian","penyedia","tempat","jam","nosur","nama","rek"].forEach(function(i){$(i).value=""});delete $("bpu").dataset.t;chk={};if($("jml"))$("jml").value=10;if($("tamu"))$("tamu").checked=false;$("bpu").value="";autoBpu();setMsg("");readSchool();render()}
+function loadTrx(t){delete $('people').dataset.source;chk={};var f=t.d.f||{};$("jenis").value=f.jenis||"barang";extra();fillRek();layout();FIELDS.forEach(function(i){if(i!=="jenis")$(i).value=f[i]||""});if($("jml"))$("jml").value=f.jml||10;if($("tamu"))$("tamu").checked=!!f.tamu;if($("jmj")){$("jmj").value=f.jmj||2;if($("stt"))$("stt").value=f.stt||"lain";if($("gol"))$("gol").value=f.gol||"5";if($("hari"))$("hari").value=f.hari||""}if($("upd"))$("upd").value=f.upd||"";if($("kat"))$("kat").value=f.kat||"buku";if($("tot")){$("tot").value=f.tot||"";$("sbl").value=f.sbl||"";if($("jns"))$("jns").value=f.jns||"negeri"}Object.keys(chk).forEach(function(k){if(k.indexOf($("jenis").value)===0)delete chk[k]});Object.keys(t.d.chk||{}).forEach(function(k){chk[k]=true});propLoad(f);loaded=t.id;profileNotice();$("bpu").dataset.t=1;setMsg("Dimuat: "+(f.bpu||t.id),"ok");render();window.scrollTo(0,0)}
+function baru(){delete $('people').dataset.source;if(!discard())return;dirty=false;loaded=null;[...propIds,"prUID","prSource"].forEach(k=>$(k).value="");propLoad();tripFields.forEach(([id])=>$(id).value="");extra();["tgl","tgl2","nom","uraian","penyedia","tempat","jam","nosur","nama","rek"].forEach(function(i){$(i).value=""});delete $("bpu").dataset.t;chk={};if($("jml"))$("jml").value=10;if($("tamu"))$("tamu").checked=false;$("bpu").value="";autoBpu();setMsg("");readSchool();render()}
 function hist(){var h="";rekap().slice().reverse().forEach(function(t){var f=t.d.f||{};h+='<div class="chk"><div style="flex:1;color:var(--tx)"><b>'+esc(f.bpu||t.id)+'</b> · '+esc(f.uraian||"(tanpa uraian)")+'<br><span class="mut">'+progress(t)+" · "+esc(f.sek||"")+' · '+esc(f.tgl||"-")+' · '+rp(t.d.nom||0)+'</span></div><button data-m="'+t.id+'">Muat</button><button data-x="'+t.id+'">Hapus</button></div>'});
 $("hist").innerHTML='<div class="mut" style="margin-bottom:6px">Penyimpanan: '+(LOCAL?"di perangkat ini saja (tidak ikut berpindah ke perangkat lain)":COL?"di akun Claude Anda":"belum aktif")+'</div>'+(h||"Tidak ada transaksi untuk ditampilkan.");
 [].forEach.call($("hist").querySelectorAll("button"),function(b){b.onclick=function(){var id=b.dataset.m||b.dataset.x,t=TRX.filter(function(x){return x.id===id})[0];if(!t)return;if(b.dataset.m){openRecord(t);return}
@@ -607,7 +711,7 @@ $('agForm').onsubmit=e=>{
  if(!save([r,...a.filter(x=>x.id!==r.id)]))return
  modal.close();$('agQ').value='';draw(year())
 }
-const targets={nosur:'Keluar',noSPD:'Keluar',refNo:'Masuk'}
+const targets={pr_participant:'Keluar',pr_invite:'Keluar',pr_assign:'Keluar',nosur:'Keluar',noSPD:'Keluar',refNo:'Masuk'}
 for(const [id,d] of Object.entries(targets)){
  const sel=document.createElement('select');sel.id='pick'+id;sel.className='agPick'
  sel.setAttribute('aria-label','Agenda surat '+d+' untuk '+id)
@@ -617,7 +721,7 @@ for(const [id,d] of Object.entries(targets)){
  if(!r)return
  const fields={[id]:r.num}
  if(id==='refNo')Object.assign(fields,{refDate:r.date,topic:r.sub})
- if(V('jenis')==='dinas'&&d==='Keluar')fields[id==='noSPD'?'spdDate':'issued']=r.date
+ if(V('jenis')==='dinas'&&d==='Keluar'&&id!=='pr_assign'&&id!=='pr_invite'&&id!=='pr_participant')fields[id==='noSPD'?'spdDate':'issued']=r.date
  if(Object.entries(fields).some(([k,v])=>V(k)&&V(k)!==v)&&!confirm('Ganti data surat pada formulir dengan data agenda?'))return
  for(const [k,v] of Object.entries(fields))$(k).value=v
  $(id).dispatchEvent(new Event('input',{bubbles:true}))
