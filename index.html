@@ -189,10 +189,34 @@ article h3{font-size:clamp(13px,2vw,16px);margin:0 0 12px}
 <div id="extra"></div><div id="tripFields" hidden></div>
 <input type="hidden" id="prUID"><input type="hidden" id="prSource">
 <div id="prLinkBox"><label for="prLink">Proposal kegiatan terkait</label><select id="prLink"></select><p class="mut">Pilih kegiatan yang telah disimpan pada Honor narasumber. Dokumen mengikuti perubahan pada transaksi asal.</p></div>
-<div id="prBox" hidden><h2>Program / Proposal kegiatan</h2><p class="mut">Teks contoh abu-abu digunakan jika kolom kosong. Lengkapi referensi RKAS dan sesuaikan isinya sebelum dicetak.</p>
+<div id="prBox" hidden><h2>Dokumen kegiatan</h2><p class="mut">Buka bagian sesuai tahap kegiatan. Anda bisa menyimpan transaksi dan melengkapi laporan setelah acara selesai.</p>
+<details open id="planning"><summary>1. Perencanaan Kegiatan</summary><p>Susun proposal dan RAB sebelum acara. Lengkapi data peserta dan narasumber di bagian 2.</p><p class="mut">Teks contoh abu-abu digunakan jika kolom kosong. Lengkapi referensi RKAS dan sesuaikan isinya sebelum dicetak.</p>
 <div id="prFields"></div><button id="prFill">Salin contoh untuk disunting</button>
 <h3>Rencana anggaran biaya</h3><p class="mut">Honor mengikuti nominal bruto. Tambahkan biaya lain sesuai RKAS. RAB tidak menambah transaksi.</p>
-<div id="prRows"></div><button id="prAdd">＋ Tambah rincian</button><p id="prTotal"></p><button id="prView" class="on">Lihat proposal</button></div>
+<div id="prRows"></div><button id="prAdd">＋ Tambah rincian</button><p id="prTotal"></p><button id="prView" class="on">Lihat proposal</button></details>
+<details id="adminStage"><summary>2. Administrasi Kegiatan</summary>
+<p>Data narasumber dan peserta juga mengisi proposal. Gunakan Agenda Surat untuk memilih nomor surat keluar.</p>
+<div id="slotpenyedia"></div><div id="slotnama"></div><div id="slotnosur"></div><div id="prAdmin"></div>
+<button id="openAdmin">Lihat surat permohonan</button></details>
+<details id="reportStage"><summary>3. Laporan Pelaksanaan</summary>
+<p>Isi setelah kegiatan selesai. Kedua kolom ini hanya muncul di <b>Dokumen → Laporan pelaksanaan</b>. Proposal tidak memuatnya.</p>
+<p class="mut">Contoh mengikuti jenis kegiatan di bagian 1. Pilih contoh jika sesuai, lalu ganti bagian dalam kurung siku dengan fakta kegiatan.</p>
+<div id="reportFields"></div><p id="reportCheck" role="status"></p><button id="openReport" class="on">Lihat laporan pelaksanaan</button></details></div>
+<style>
+#prBox details{border:1px solid #cee2dc;border-radius:12px;margin:12px 0;padding:0 14px;min-width:0}
+#prBox details[open]{padding-bottom:15px}
+#prBox summary{padding:16px 0;color:#075747;cursor:pointer;font-size:15px;font-weight:700}
+#prBox details p{line-height:1.5;margin:6px 0 12px}
+#prBox label{display:block;margin-top:12px;min-width:0}
+#prBox textarea{min-height:110px;line-height:1.5}
+#prBox #prFields{display:block}
+#prAdmin{margin-bottom:16px}
+.prExample{padding:12px;border-left:3px solid #098563;background:#eef8f5;color:#285346;line-height:1.55;margin:10px 0;overflow-wrap:anywhere}
+#reportFields label{font-weight:700;color:#12372d;margin-top:20px}
+#reportFields textarea{margin-top:7px;font-weight:400}
+#reportCheck{color:#994500}
+#prBox button{white-space:normal;max-width:100%}
+</style>
 <style>.prRow,#prFields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr));gap:9px;align-items:end;margin:12px 0}.prRow{padding:12px;background:#eff8f5;border-radius:10px}.prRow label,#prFields label{display:block;min-width:0}#prTotal{font-weight:bold;color:#08614d}#prFields textarea{min-height:112px}#prFields textarea::placeholder{color:#62716e}</style><div id="oldProfile" hidden><p>Transaksi ini memakai identitas sekolah saat disimpan.</p><button id="applyProfile">Gunakan profil terbaru</button></div><div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button id="simpan" class="on">Simpan transaksi</button><button data-go="docs">Lihat dokumen →</button><button id="baru">Transaksi baru</button></div><div id="msg" class="mut" style="margin-top:6px"></div>
 </div>
 <div>
@@ -467,7 +491,7 @@ function rabRead(){
  }
  return rows
 }
-function propLoad(f={}){
+function propLoad(f={}){ $('planning').open=true;$('adminStage').open=false;$('reportStage').open=false;
  $('prRows').replaceChildren()
  try{for(const v of JSON.parse(f.rabJSON||'[]'))if(Array.isArray(v))rabAdd(v)}catch{}
  $('pr_kind').value=f.pr_kind||Object.keys(propTypes)[0]
@@ -493,7 +517,7 @@ function propSync(){if(!G||!TRX)return;
  }
  return
  }
- const rows=rabRead()
+ reportHints();const rows=rabRead()
  $('prTotal').textContent='Honor '+rp(+V('nom')||0)+'  •  Total RAB '+rp(rows.reduce((s,r)=>s+r[1]*r[3],0))
  for(const [k,v] of Object.entries(defaults()))$('pr_'+k).placeholder=v
 }
@@ -526,6 +550,51 @@ $('prFill').onclick=()=>{for(const [k,v] of Object.entries(defaults()))if(!pv(k)
 $('prView').onclick=()=>{cur.narsum=G.narsum.findIndex(x=>x[0]==='proposal');doc();go('docs')}
 for(const e of [...$('prFields').children])if(e.tagName==='LABEL'){const input=e.nextElementSibling;e.append(input)}
 
+const movingFields=['penyedia','nama','nosur'].map(id=>{
+ const input=$(id),nodes=id==='nosur'?[input.parentElement]:[input.previousElementSibling,input],anchor=document.createComment(id)
+ nodes[0].before(anchor)
+ return {id,nodes,anchor}
+})
+function moveAdmin(active){
+ for(const {id,nodes,anchor} of movingFields){
+ if(active)$('slot'+id).append(...nodes)
+ else anchor.after(...nodes)
+ }
+}
+for(const k of ['role','org','target','count','chair','chairID','team','participant','invite','assign']){
+ $('prAdmin').append($('pr_'+k).parentElement)
+}
+const reportSamples=[
+ ['Peserta mempraktikkan materi dan menyusun [nama hasil kerja]. Setelah menerima masukan, peserta memperbaiki [bagian yang diperbaiki].','[Penanggung jawab] akan menguji hasil kerja di [kelas] pada [tanggal] dan mencatat tanggapan siswa.'],
+ ['Tim sekolah berlatih menggunakan [perangkat] dan menyepakati [langkah kerja] untuk diterapkan di kelas.','[Koordinator] akan mendampingi penerapan di kelas dan membahas hasil pengamatan pada [tanggal].'],
+ ['Guru membandingkan cara mengatasi [kesulitan belajar] dan menyusun [contoh pembelajaran] bersama.','Guru akan mencoba rancangan tersebut di kelas dan membawa contoh pekerjaan siswa ke pertemuan KKG pada [tanggal].'],
+ ['Peserta membahas [informasi utama]. Diskusi menghasilkan kesepakatan tentang [pembagian tugas].','[Petugas] akan menyampaikan hasil sosialisasi kepada [sasaran] dan mengumpulkan pertanyaan paling lambat [tanggal].'],
+ ['Narasumber memaparkan [pokok materi]. Peserta mengidentifikasi [praktik yang relevan] untuk sekolah.','[Tim] akan menilai kelayakan usulan dan menyampaikan rekomendasi pada rapat [tanggal].'],
+ ['Peserta mempraktikkan [prosedur] dan menemukan [kendala] saat memeriksa hasil latihan.','[Pendamping] akan memeriksa ulang [hasil latihan] bersama peserta pada [tanggal] dengan menggunakan daftar periksa.'],
+ ['Kegiatan menghasilkan [hasil nyata]. Kendala yang dicatat selama kegiatan adalah [kendala].','[Penanggung jawab] akan melaksanakan [langkah berikutnya] paling lambat [tanggal] dan melaporkan hasilnya kepada [penerima].']
+]
+function sampleText(){
+ const topic=pv('theme')||V('uraian').trim(), pair=reportSamples[$('pr_kind').selectedIndex]||reportSamples[6]
+ return [(topic?'Pada kegiatan “'+topic+'”, '+pair[0][0].toLowerCase()+pair[0].slice(1):pair[0]),pair[1]]
+}
+for(const [i,k] of ['result','follow'].entries()){
+ const input=$('pr_'+k),label=input.parentElement,tip=document.createElement('p'),sample=document.createElement('div'),button=document.createElement('button')
+ tip.textContent=i?'Siapa yang akan melakukan apa, kapan, dan bagaimana hasilnya diperiksa?':'Apa yang dilakukan peserta dan apa hasil nyatanya? Gunakan catatan kegiatan.'
+ sample.id='sample'+i;sample.className='prExample'
+ button.type='button';button.textContent=i?'Gunakan contoh tindak lanjut':'Gunakan contoh hasil'
+ button.onclick=()=>{
+ if(input.value.trim()&&!confirm('Ganti isi kolom ini dengan contoh?'))return
+ input.value=sampleText()[i];input.dispatchEvent(new Event('input',{bubbles:true}));input.focus()
+ }
+ $('reportFields').append(label,tip,sample,button)
+}
+function reportHints(){
+ sampleText().forEach((text,i)=>$('sample'+i).textContent='Contoh · '+text)
+ $('reportCheck').textContent=[pv('result'),pv('follow')].some(v=>/\[[^\]]+\]/.test(v))?'Masih ada bagian dalam kurung siku. Ganti dengan data sebenarnya sebelum mencetak.':''
+}
+$('openReport').onclick=()=>{cur.narsum=G.narsum.findIndex(x=>x[0]==='prReport');doc();go('docs')}
+$('openAdmin').onclick=()=>{cur.narsum=G.narsum.findIndex(x=>x[0]==='mohon');doc();go('docs')}
+
 function doc(){
 const trip=V("jenis")==="dinas";
 $("doc").classList.toggle("travel",trip);
@@ -544,7 +613,7 @@ SHOW={modal:["tgl","nom","uraian","penyedia","tempat","jam","nosur","nama"],sewa
 LB={modal:{tgl:"Tanggal pengadaan / serah terima",nom:"Total harga (Rp)",uraian:"Barang atau judul buku yang dibeli",penyedia:"Nama penyedia / toko / penerbit",tempat:"Tempat rapat dan serah terima",jam:"Jam rapat",nosur:"Nomor surat (undangan / pemesanan)",nama:"Panitia / tim pemeriksa / peserta rapat (satu per baris: Nama; Jabatan; NIP)"},sewa:{tgl:"Tanggal sewa / pembayaran",nom:"Total sewa (Rp)",uraian:"Yang disewa dan keperluan (misal: sewa bus untuk FLS3N)",penyedia:"Nama penyedia sewa",tempat:"Lokasi kegiatan"},trsiswa:{tgl:"Tanggal lomba",nom:"Total transport (Rp)",uraian:"Nama lomba (misal: FLS3N tingkat kecamatan)",penyedia:"Penerima kwitansi (guru pembina)",tempat:"Lokasi lomba",nama:"Daftar siswa penerima (satu per baris: Nama; Kelas)"},lomba:{tgl:"Tanggal pembayaran",nom:"Total biaya pendaftaran (Rp)",uraian:"Nama lomba dan mata lomba",penyedia:"Panitia penyelenggara",tempat:"Lokasi lomba",nosur:"Nomor surat tugas peserta",nama:"Peserta lomba (satu per baris: Nama; Kelas; Mata lomba)"},tukang:{tgl:"Tanggal mulai bekerja",tgl2:"Tanggal selesai",nom:"Total upah (Rp)",uraian:"Pekerjaan yang dilakukan (kerusakan ringan)",penyedia:"Nama tukang / mandor (penerima kwitansi)",tempat:"Lokasi pekerjaan",nama:"Daftar pekerja (satu per baris: Nama; Peran; NIK)"},guru:{tgl:"Tanggal pembayaran",nom:"Total honor (Rp)",uraian:"Periode honor (misal: Januari 2027)",penyedia:"Nama penerima kwitansi",nama:"Daftar penerima honor (satu per baris: Nama; Jabatan; NUPTK/NIP)"},ekskul:{tgl:"Tanggal pembayaran",nom:"Honor bruto (Rp)",uraian:"Nama ekstrakurikuler dan periode",penyedia:"Nama pelatih",tempat:"Tempat latihan",jam:"Jam latihan",nosur:"Nomor MoU / PKS",nama:"Daftar siswa peserta (satu per baris: Nama; Kelas)"},narsum:{tgl:"Tanggal kegiatan",nom:"Honor bruto (Rp)",uraian:"Nama kegiatan",penyedia:"Nama narasumber",tempat:"Tempat kegiatan",nosur:"Nomor surat permohonan narasumber",nama:"Daftar peserta kegiatan (satu per baris: Nama; Jabatan)"},cetak:{tgl:"Tanggal penggandaan",uraian:"Yang digandakan atau dicetak (misal: soal PSAS, laporan)",penyedia:"Nama toko / percetakan"},daya:{tgl:"Tanggal pembayaran",uraian:"Jenis langganan dan periode (misal: listrik Januari)",penyedia:"Nama penyedia (PLN, PDAM, penyedia internet)"},barang:{tgl:"Tanggal pembelian",uraian:"Barang yang dibeli",penyedia:"Nama toko"},
 konsumsi:{tgl:"Tanggal kegiatan",uraian:"Nama kegiatan",penyedia:"Nama penyedia konsumsi",tempat:"Tempat kegiatan",nosur:"Nomor surat undangan",nama:"Daftar peserta / penerima (satu per baris: Nama; Jabatan)"},
 dinas:{jam:"Waktu kegiatan",tgl:"Tanggal berangkat",tgl2:"Tanggal kembali (kosongkan jika 1 hari)",uraian:"Maksud perjalanan dinas",penyedia:"Penerima kwitansi (pelaksana utama)",tempat:"Tempat tujuan",nosur:"Nomor surat tugas",nama:"Petugas (satu orang per baris). Nama pertama menjadi pelaksana utama. Urutan isian — Nama; Jabatan; NIP; Jumlah Rp; Pangkat/Golongan. Biarkan kolom yang tidak diisi tetap di antara tanda titik koma."}};
-function layout(){var j=$("jenis").value;ALLF.forEach(function(id){var e=$(id),flat=e.parentElement.className.indexOf("card")>-1,on=SHOW[j].indexOf(id)>-1,l=e.previousElementSibling;if(flat){e.style.display=on?"":"none";l.style.display=on?"":"none"}else e.parentElement.style.display=on?"":"none";if(!l.dataset.o)l.dataset.o=l.textContent;if(on)l.textContent=LB[j][id]||l.dataset.o})}
+function layout(){moveAdmin(false);var j=$("jenis").value;ALLF.forEach(function(id){var e=$(id),flat=e.parentElement.className.indexOf("card")>-1,on=SHOW[j].indexOf(id)>-1,l=e.previousElementSibling;if(flat){e.style.display=on?"":"none";l.style.display=on?"":"none"}else e.parentElement.style.display=on?"":"none";if(!l.dataset.o)l.dataset.o=l.textContent;if(on)l.textContent=LB[j][id]||l.dataset.o});if(j==='narsum')moveAdmin(true)}
 var LOCAL=false,LK="lpj_bosp_trx",COL=null,UID=null,TRX=[],loaded=null,FIELDS=[...propIds,"prUID","prSource","jenis","tgl","tgl2","nom","uraian","penyedia","bpu","rek","bayar","tempat","jam","nosur","nama","sek","kota","ks","bd","alamat","nipKS","nipBD",...tripFields.map(f=>f[0])];
 function num(b){var m=/(\d+)/.exec(b||"");return m?+m[1]:0}
 function pad(n,l){return String(n).padStart(l,"0")}
@@ -596,7 +665,7 @@ if(confirm('Ganti seluruh riwayat dengan '+Object.keys(o).length+' transaksi dar
 $("simpan").onclick=simpan;$("baru").onclick=baru;
 let dirty=false,jumpToSaved=false
 const pane=document.querySelector('[data-page=entry]')
-pane.addEventListener('input',e=>{if(e.target.closest('details'))$('savedProfile').textContent='';else dirty=true})
+pane.addEventListener('input',e=>{if(e.target.closest('details')&&!e.target.closest('#prBox'))$('savedProfile').textContent='';else dirty=true})
 function discard(){return !dirty||confirm('Perubahan belum disimpan. Lanjutkan dan abaikan perubahan?')}
 function openRecord(t){if(discard()){dirty=false;loadTrx(t);go('entry')}}
 function school(){$('topname').textContent=schoolData.sek||'Atur profil sekolah'}
