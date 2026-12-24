@@ -1,0 +1,29 @@
+{
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'none'; script-src 'sha256-fpIVKavbZ6Fe/+NMr7c4fGaBbCd2KpUp5CG20qlbJiw=' 'sha256-1bf305b1ItEVkLDJHEMlh0h4vDEGMjHk6Nj+1FT6EOY=' 'sha256-7WzZGY7dYvVb2B0DibWkql7KQIdsrYbLEAZwULFz7PA=' 'sha256-ZU9ehBe1IVQ/zOPTCQkxb7plNnJxNbcPoIsy+BwPIWE=' 'sha256-t2Y2lahOiutRbTIHgHZsnADQyTN2i6AaLXJ2rD8VHuY=' 'sha256-4nI1SBja8CwmLma/cgS5128agwd5NUm/0XzGytVCyaA='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'none'"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        }
+      ]
+    }
+  ]
+}
