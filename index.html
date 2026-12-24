@@ -217,7 +217,29 @@ article h3{font-size:clamp(13px,2vw,16px);margin:0 0 12px}
 #reportCheck{color:#994500}
 #prBox button{white-space:normal;max-width:100%}
 </style>
-<style>.prRow,#prFields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr));gap:9px;align-items:end;margin:12px 0}.prRow{padding:12px;background:#eff8f5;border-radius:10px}.prRow label,#prFields label{display:block;min-width:0}#prTotal{font-weight:bold;color:#08614d}#prFields textarea{min-height:112px}#prFields textarea::placeholder{color:#62716e}</style><div id="oldProfile" hidden><p>Transaksi ini memakai identitas sekolah saat disimpan.</p><button id="applyProfile">Gunakan profil terbaru</button></div><div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button id="simpan" class="on">Simpan transaksi</button><button data-go="docs">Lihat dokumen →</button><button id="baru">Transaksi baru</button></div><div id="msg" class="mut" style="margin-top:6px"></div>
+<style>.prRow,#prFields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr));gap:9px;align-items:end;margin:12px 0}.prRow{padding:12px;background:#eff8f5;border-radius:10px}.prRow label,#prFields label{display:block;min-width:0}#prTotal{font-weight:bold;color:#08614d}#prFields textarea{min-height:112px}#prFields textarea::placeholder{color:#62716e}</style><section id="fotoBox">
+<h2>Dokumentasi Kegiatan</h2>
+<p id="fotoTip"></p>
+<label for="fotoFiles">Tambah foto dari perangkat</label>
+<input type="file" multiple accept="image/jpeg,image/png,image/webp" id="fotoFiles">
+<p class="mut">Pilih beberapa JPG, PNG atau WebP. Foto dikompres di perangkat ini. Klik Simpan transaksi untuk menyimpan perubahan di browser. Simpan foto asli secara terpisah.</p>
+<div id="fotoStatus" role="status"></div>
+<div id="fotoGrid"></div>
+<label for="fotoSize">Tata letak Word · A4</label>
+<select id="fotoSize"><option value="2">2 foto per halaman</option><option value="4" selected>4 foto per halaman</option><option value="6">6 foto per halaman</option></select>
+<button id="fotoWord" type="button">Unduh dokumentasi Word</button>
+</section>
+<style>
+#fotoBox{border:1px solid #c6dfd8;border-radius:14px;padding:14px;margin:16px 0;min-width:0;width:100%;line-height:1.5}
+#fotoTip{color:#116451;background:#ebf7f1;padding:10px;border-radius:8px}
+#fotoGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(184px,100%),1fr));gap:12px;margin:12px 0}
+#fotoGrid figure{margin:0;min-width:0;padding:8px;background:#f2f7f6;border-radius:10px}
+#fotoGrid img{display:block;width:100%;height:138px;object-fit:contain}
+#fotoGrid button{padding:6px 10px;margin:6px 4px 0 0}
+#fotoWord{margin-top:12px}#fotoFiles{padding:10px;max-width:100%}
+#fotoStatus{font-size:13px;font-weight:600}#fotoBox button:disabled{opacity:.55}
+</style>
+<div id="oldProfile" hidden><p>Transaksi ini memakai identitas sekolah saat disimpan.</p><button id="applyProfile">Gunakan profil terbaru</button></div><div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button id="simpan" class="on">Simpan transaksi</button><button data-go="docs">Lihat dokumen →</button><button id="baru">Transaksi baru</button></div><div id="msg" class="mut" style="margin-top:6px"></div>
 </div>
 <div>
 <div class="card"><h2>2. Pemeriksaan otomatis</h2><div id="flags"></div></div>
@@ -226,7 +248,7 @@ article h3{font-size:clamp(13px,2vw,16px);margin:0 0 12px}
 </div>
 </div>
 <div class="card" data-page="docs">
-<h2 class="noprint">Dokumen sekolah</h2><button id="word" class="on noprint">Unduh Word (.docx)</button> <button class="noprint" onclick="window.print()">Cetak / Simpan PDF</button>
+<h2 class="noprint">Dokumen sekolah</h2><button id="fotoDoc" class="noprint">Unduh dokumentasi Word</button> <button id="word" class="on noprint">Unduh Word (.docx)</button> <button class="noprint" onclick="window.print()">Cetak / Simpan PDF</button>
 <div class="tabs noprint" id="tabs"></div>
 <div id="doc" class="doc"></div>
 <p class="mut noprint" id="provider">Kwitansi dan nota untuk jenis transaksi ini berasal dari toko atau penyedia, jadi aplikasi tidak membuatnya. Minta dokumen asli lengkap dengan cap dan tanda tangan.</p>
@@ -364,7 +386,7 @@ function syncPeople(){
  const missing=staff().filter(u=>!u.rank||!u.j).map(u=>u.n)
  $('warnSPD').textContent=missing.length?'Lengkapi jabatan dan pangkat untuk '+missing.join(', ')+'. Isi tanda – jika tidak berlaku.':''
 }
-function render(){propSync();
+function render(){$('fotoTip').textContent='Saran dokumentasi · '+fotoTips[V('jenis')];propSync();
  syncPeople()
 
 if($('staffCount'))$('staffCount').textContent=staff().length?'1 SPPD · '+(staff().length-1)+' pengikut · '+staff().length+' LPT':'Isi daftar petugas untuk membuat LPT per orang.';
@@ -626,18 +648,145 @@ function lget(){try{return JSON.parse(localStorage.getItem(LK)||"{}")}catch(e){r
 function lput(o){try{localStorage.setItem(LK,JSON.stringify(o));return true}catch(e){return false}}
 function lload(){var o=lget();TRX=Object.keys(o).sort().map(function(k){return {id:k,d:o[k]}});hist();autoBpu();render()}
 function useLocal(){LOCAL=true;lload()}
-function simpan(){if(V("jenis")==="narsum"&&rabRead().slice(1).some(r=>!r[0]||!r[2]||+r[1]<=0||+r[3]<0||!r[3]||!Number.isSafeInteger(+r[1])||!Number.isSafeInteger(+r[3])||!Number.isSafeInteger(r[1]*r[3])))return setMsg("Lengkapi rincian RAB dengan volume dan harga bulat.","er");if(!V("tgl")||!V("uraian").trim()||!Number.isSafeInteger(+V("nom"))||+V("nom")<=0)return setMsg("Isi tanggal, uraian dan nominal rupiah bulat positif.","er");var n=num(V("bpu"));if(!n){setMsg("Isi nomor BPU dengan angka, misalnya BPU 001.","er");return}
+const fotoTips={
+ barang:'2–3 foto · Barang dan serah terima',konsumsi:'3–4 foto · Konsumsi, pembagian dan suasana kegiatan',dinas:'2–4 foto · Lokasi, peserta dan kegiatan',narsum:'4–6 foto · Pembukaan, materi, peserta dan foto bersama',ekskul:'3–4 foto · Pelatih dan aktivitas peserta',guru:'2–3 foto · Kegiatan mengajar',modal:'3–4 foto · Barang, serah terima dan penggunaan',tukang:'6–9 foto untuk pemeliharaan · Sebelum, selama dan sesudah pekerjaan',cetak:'2–3 foto · Hasil cetak dan penyerahan',lomba:'3–4 foto · Lokasi dan pelaksanaan lomba',trsiswa:'2–4 foto · Keberangkatan dan kegiatan siswa',sewa:'2–3 foto · Objek sewa dan penggunaannya',daya:'Sesuai kebutuhan · Fasilitas atau layanan terkait'}
+let pics=[],epoch=0,processing=false,failed=false,writing=false
+function photoDB(key,value){
+ return new Promise((resolve,reject)=>{
+ const open=indexedDB.open('lpj_bos_foto',1)
+ open.onupgradeneeded=()=>open.result.createObjectStore('albums')
+ open.onerror=()=>reject(open.error)
+ open.onsuccess=()=>{
+ const db=open.result,tx=db.transaction('albums',value===undefined?'readonly':'readwrite'),s=tx.objectStore('albums')
+ const req=value===undefined?s.get(key):value===null?s.delete(key):s.put(value,key)
+ tx.oncomplete=()=>{db.close();resolve(req.result)}
+ tx.onabort=()=>{db.close();reject(tx.error)}
+ }
+ })
+}
+function validAlbum(a){
+ return Array.isArray(a)&&a.every(p=>typeof p.caption==='string'&&Number.isInteger(p.w)&&p.w>0&&p.w<=1440&&Number.isInteger(p.h)&&p.h>0&&p.h<=1440&&typeof p.src==='string'&&p.src.startsWith('data:image/jpeg;base64,'))
+}
+function forgetAlbum(id){if(id)photoDB(id,null).catch(()=>{})}
+function photoState(msg){
+ $('fotoStatus').textContent=msg||pics.length+' foto · '+Math.ceil(pics.length/+V('fotoSize'))+' halaman A4'
+ $('fotoFiles').disabled=processing||failed||writing
+ $('simpan').disabled=processing||failed||writing
+ for(const id of ['fotoWord','fotoDoc'])$(id).disabled=!pics.length||processing||failed
+}
+function paintPhotos(msg){
+ $('fotoGrid').replaceChildren()
+ pics.forEach((p,i)=>{
+ const el=document.createElement('figure'),img=new Image(),label=document.createElement('label'),input=document.createElement('input')
+ img.src=p.src;img.alt='Foto '+(i+1)
+ label.textContent='Keterangan foto '+(i+1);input.maxLength=100;input.value=p.caption;input.placeholder='Tulis keterangan singkat'
+ input.oninput=()=>{p.caption=input.value;dirty=true}
+ label.append(input);el.append(img,label)
+ for(const [txt,step] of [['←',-1],['→',1],['Hapus',0]]){
+ const btn=document.createElement('button');btn.type='button';btn.textContent=txt
+ btn.setAttribute('aria-label',(step===0?'Hapus':step<0?'Majukan':'Mundurkan')+' foto '+(i+1))
+ btn.disabled=!pics[i+step]
+ btn.onclick=()=>{
+ if(step)[pics[i],pics[i+step]]=[pics[i+step],pics[i]]
+ else if(confirm('Hapus foto '+(i+1)+' dari dokumentasi?'))pics.splice(i,1);else return
+ dirty=true;paintPhotos()
+ }
+ el.append(btn)
+ }
+ $('fotoGrid').append(el)
+ })
+ photoState(msg)
+}
+async function loadPhotos(f={}){
+ const token=++epoch;pics=[];failed=false;processing=!!f.album
+ $('fotoSize').value=['2','4','6'].includes(f.photoLayout)?f.photoLayout:'4'
+ paintPhotos(processing?'Memuat foto…':'')
+ if(!processing)return
+ try{
+ const a=await photoDB(f.album)
+ if(token!==epoch)return
+ if(!validAlbum(a))throw Error()
+ pics=a
+ }catch{if(token!==epoch)return;failed=true}
+ processing=false;paintPhotos(failed?'Foto tidak dapat dimuat. Buka ulang transaksi atau pulihkan cadangan berisi foto.':'')
+}
+$('fotoSize').onchange=()=>{dirty=true;if(!processing&&!failed)photoState()}
+$('fotoFiles').onchange=async function(){
+ const files=[...this.files],token=epoch
+ this.value='';if(!files.length)return
+ processing=true;dirty=true;let errors=[]
+ for(const [i,file] of files.entries()){
+ if(token!==epoch)return
+ photoState('Mengompres foto '+(i+1)+' dari '+files.length+'…')
+ const url=URL.createObjectURL(file)
+ try{
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error()
+ const img=new Image();img.src=url;await img.decode()
+ if(token!==epoch)return
+ const k=Math.min(1,1440/Math.max(img.naturalWidth,img.naturalHeight)),canvas=document.createElement('canvas')
+ const w=canvas.width=Math.max(1,Math.round(k*img.naturalWidth)),h=canvas.height=Math.max(1,Math.round(k*img.naturalHeight)),ctx=canvas.getContext('2d')
+ ctx.fillStyle='white';ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0,w,h)
+ pics.push({src:canvas.toDataURL('image/jpeg',.8),w,h,caption:''})
+ }catch{errors.push(file.name)}finally{URL.revokeObjectURL(url)}
+ }
+ if(token!==epoch)return
+ processing=false;paintPhotos()
+ if(errors.length)$('fotoStatus').textContent+=' · Gagal membaca '+errors.join(', ')
+}
+async function photoWord(){
+ if(!pics.length||processing||failed)return
+ try{
+ const {Document,Paragraph,TextRun,Table,TableRow,TableCell,ImageRun,Packer}=docx
+ const n=+V('fotoSize'),cols=n===2?1:2,children=[]
+ const para=(text,size=21,bold=false,page=false)=>new Paragraph({alignment:'center',pageBreakBefore:page,spacing:{before:0,after:80},children:[new TextRun({text:String(text),font:'Times New Roman',size,bold})]})
+ const table=(rows,c)=>new Table({layout:'fixed',width:{type:'dxa',size:9800},columnWidths:Array(c).fill(9800/c),borders:Object.fromEntries(['top','bottom','left','right','insideHorizontal','insideVertical'].map(x=>[x,{style:'none',size:0,color:'FFFFFF'}])),rows:rows.map(row=>new TableRow({cantSplit:true,children:row.map(content=>new TableCell({width:{type:'dxa',size:9800/c},children:content}))}))})
+ for(let start=0;start<pics.length;start+=n){
+ children.push(para('DOKUMENTASI KEGIATAN',28,true,start>0),para(V('sek')||'Nama sekolah …',24,true),para(V('uraian')||'Kegiatan …',23,true),para([tgl(),V('bpu')||'BPU …','Halaman '+(1+start/n)+' dari '+Math.ceil(pics.length/n)].join('   •   ')))
+ const rows=[]
+ for(let i=start;i<Math.min(start+n,pics.length);i+=cols){
+ const cells=[]
+ for(let j=0;j<cols;j++){
+ const p=pics[i+j]
+ if(!p){cells.push([para('')]);continue}
+ const factor=Math.min((cols===1?600:300)/p.w,(n===6?154:268)/p.h)
+ const image=new ImageRun({type:'jpg',data:Uint8Array.from(atob(p.src.split(',')[1]),x=>x.charCodeAt(0)),transformation:{width:Math.max(1,Math.round(p.w*factor)),height:Math.max(1,Math.round(p.h*factor))}})
+ cells.push([new Paragraph({alignment:'center',spacing:{before:60,after:55},children:[image]}),para(p.caption.trim()||'Foto '+(i+j+1),19)])
+ }
+ rows.push(cells)
+ }
+ children.push(table(rows,cols),para('',8))
+ const sign=(title,name,nip)=>[para(title),para(' '),para(' '),para(V(name)||'……………………',21,true),para(V(nip)?'NIP. '+V(nip):'',19)]
+ children.push(table([[sign('Mengetahui, Kepala Sekolah','ks','nipKS'),sign('Bendahara BOS','bd','nipBD')]],2))
+ }
+ const file=new Document({sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:800,bottom:800,left:1000,right:1000}}},children}]})
+ const a=document.createElement('a');a.download='Dokumentasi-'+V('bpu').replace(/[^a-zA-Z0-9-]/g,'_')+'.docx';a.href=URL.createObjectURL(await Packer.toBlob(file));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+ }catch(e){console.error(e);alert('Word gagal dibuat. Coba kurangi jumlah foto atau muat ulang transaksi tersimpan.')}
+}
+$('fotoWord').onclick=$('fotoDoc').onclick=photoWord
+loadPhotos()
+
+async function simpan(){if(processing||failed||writing)return;if(V("jenis")==="narsum"&&rabRead().slice(1).some(r=>!r[0]||!r[2]||+r[1]<=0||+r[3]<0||!r[3]||!Number.isSafeInteger(+r[1])||!Number.isSafeInteger(+r[3])||!Number.isSafeInteger(r[1]*r[3])))return setMsg("Lengkapi rincian RAB dengan volume dan harga bulat.","er");if(!V("tgl")||!V("uraian").trim()||!Number.isSafeInteger(+V("nom"))||+V("nom")<=0)return setMsg("Isi tanggal, uraian dan nominal rupiah bulat positif.","er");var n=num(V("bpu"));if(!n){setMsg("Isi nomor BPU dengan angka, misalnya BPU 001.","er");return}
 var id="t"+pad(n,4);if(TRX.some(function(t){return t.id===id})&&loaded!==id){setMsg("Nomor BPU ini sudah dipakai transaksi lain. Ubah nomor atau muat transaksi tersebut.","er");return}
-if(LOCAL||!COL){var o=lget();if(loaded&&loaded!==id)delete o[loaded];o[id]=collect();if(!lput(o)){setMsg("Penyimpanan di perangkat ini tidak tersedia pada browser Anda.","er");return}loaded=id;dirty=false;jumpToSaved=true;lload();setMsg("Tersimpan di perangkat ini: "+V("bpu"),"ok");return}
+if(LOCAL||!COL){const data=collect(),key=pics.length?crypto.randomUUID():'',previous=loaded,token=epoch
+data.f.photoLayout=V('fotoSize');data.f.album=key
+if(key){
+ writing=true;document.querySelector('[data-page=entry]').inert=true;photoState('Menyimpan foto…')
+ try{await photoDB(key,pics)}catch{setMsg('Foto gagal disimpan. Periksa ruang penyimpanan browser.','er');return}
+ finally{writing=false;document.querySelector('[data-page=entry]').inert=false;photoState()}
+ if(epoch!==token){forgetAlbum(key);return}
+}
+var o=lget(),old=o[previous]?.f?.album
+if(previous!==id&&o[id]){forgetAlbum(key);return setMsg('Nomor BPU sudah dipakai.','er')}
+if(previous&&previous!==id)delete o[previous];o[id]=data;if(!lput(o)){forgetAlbum(key);setMsg("Penyimpanan di perangkat ini tidak tersedia pada browser Anda.","er");return}forgetAlbum(old);loaded=id;dirty=false;jumpToSaved=true;lload();setMsg("Tersimpan di perangkat ini: "+V("bpu"),"ok");return}
 COL.doc(id).set(collect()).then(function(){loaded=id;setMsg("Tersimpan di akun Anda: "+V("bpu"),"ok")},function(){useLocal();simpan()})}
-function loadTrx(t){delete $('people').dataset.source;chk={};var f=t.d.f||{};$("jenis").value=f.jenis||"barang";extra();fillRek();layout();FIELDS.forEach(function(i){if(i!=="jenis")$(i).value=f[i]||""});if($("jml"))$("jml").value=f.jml||10;if($("tamu"))$("tamu").checked=!!f.tamu;if($("jmj")){$("jmj").value=f.jmj||2;if($("stt"))$("stt").value=f.stt||"lain";if($("gol"))$("gol").value=f.gol||"5";if($("hari"))$("hari").value=f.hari||""}if($("upd"))$("upd").value=f.upd||"";if($("kat"))$("kat").value=f.kat||"buku";if($("tot")){$("tot").value=f.tot||"";$("sbl").value=f.sbl||"";if($("jns"))$("jns").value=f.jns||"negeri"}Object.keys(chk).forEach(function(k){if(k.indexOf($("jenis").value)===0)delete chk[k]});Object.keys(t.d.chk||{}).forEach(function(k){chk[k]=true});propLoad(f);loaded=t.id;profileNotice();$("bpu").dataset.t=1;setMsg("Dimuat: "+(f.bpu||t.id),"ok");render();window.scrollTo(0,0)}
-function baru(){delete $('people').dataset.source;if(!discard())return;dirty=false;loaded=null;[...propIds,"prUID","prSource"].forEach(k=>$(k).value="");propLoad();tripFields.forEach(([id])=>$(id).value="");extra();["tgl","tgl2","nom","uraian","penyedia","tempat","jam","nosur","nama","rek"].forEach(function(i){$(i).value=""});delete $("bpu").dataset.t;chk={};if($("jml"))$("jml").value=10;if($("tamu"))$("tamu").checked=false;$("bpu").value="";autoBpu();setMsg("");readSchool();render()}
+function loadTrx(t){loadPhotos(t.d.f);delete $('people').dataset.source;chk={};var f=t.d.f||{};$("jenis").value=f.jenis||"barang";extra();fillRek();layout();FIELDS.forEach(function(i){if(i!=="jenis")$(i).value=f[i]||""});if($("jml"))$("jml").value=f.jml||10;if($("tamu"))$("tamu").checked=!!f.tamu;if($("jmj")){$("jmj").value=f.jmj||2;if($("stt"))$("stt").value=f.stt||"lain";if($("gol"))$("gol").value=f.gol||"5";if($("hari"))$("hari").value=f.hari||""}if($("upd"))$("upd").value=f.upd||"";if($("kat"))$("kat").value=f.kat||"buku";if($("tot")){$("tot").value=f.tot||"";$("sbl").value=f.sbl||"";if($("jns"))$("jns").value=f.jns||"negeri"}Object.keys(chk).forEach(function(k){if(k.indexOf($("jenis").value)===0)delete chk[k]});Object.keys(t.d.chk||{}).forEach(function(k){chk[k]=true});propLoad(f);loaded=t.id;profileNotice();$("bpu").dataset.t=1;setMsg("Dimuat: "+(f.bpu||t.id),"ok");render();window.scrollTo(0,0)}
+function baru(){delete $('people').dataset.source;if(!discard())return;loadPhotos();dirty=false;loaded=null;[...propIds,"prUID","prSource"].forEach(k=>$(k).value="");propLoad();tripFields.forEach(([id])=>$(id).value="");extra();["tgl","tgl2","nom","uraian","penyedia","tempat","jam","nosur","nama","rek"].forEach(function(i){$(i).value=""});delete $("bpu").dataset.t;chk={};if($("jml"))$("jml").value=10;if($("tamu"))$("tamu").checked=false;$("bpu").value="";autoBpu();setMsg("");readSchool();render()}
 function hist(){var h="";rekap().slice().reverse().forEach(function(t){var f=t.d.f||{};h+='<div class="chk"><div style="flex:1;color:var(--tx)"><b>'+esc(f.bpu||t.id)+'</b> · '+esc(f.uraian||"(tanpa uraian)")+'<br><span class="mut">'+progress(t)+" · "+esc(f.sek||"")+' · '+esc(f.tgl||"-")+' · '+rp(t.d.nom||0)+'</span></div><button data-m="'+t.id+'">Muat</button><button data-x="'+t.id+'">Hapus</button></div>'});
 $("hist").innerHTML='<div class="mut" style="margin-bottom:6px">Penyimpanan: '+(LOCAL?"di perangkat ini saja (tidak ikut berpindah ke perangkat lain)":COL?"di akun Claude Anda":"belum aktif")+'</div>'+(h||"Tidak ada transaksi untuk ditampilkan.");
 [].forEach.call($("hist").querySelectorAll("button"),function(b){b.onclick=function(){var id=b.dataset.m||b.dataset.x,t=TRX.filter(function(x){return x.id===id})[0];if(!t)return;if(b.dataset.m){openRecord(t);return}
 if(!b.dataset.s){b.dataset.s=1;b.textContent="Yakin hapus?";return}
-if(LOCAL||!COL){var lo=lget();delete lo[id];if(!lput(lo))return alert("Gagal menghapus");if(loaded===id){loaded=null;delete $("bpu").dataset.t}lload();return}
-COL.doc(id).delete().then(function(){if(loaded===id){loaded=null;autoBpu()}},function(){setMsg("Gagal menghapus.","er")})}})}
+if(LOCAL||!COL){var lo=lget();delete lo[id];if(!lput(lo))return alert("Gagal menghapus");forgetAlbum(t.d.f.album);if(loaded===id){loadPhotos();loaded=null;delete $("bpu").dataset.t}lload();return}
+COL.doc(id).delete().then(function(){forgetAlbum(t.d.f.album);if(loaded===id){loadPhotos();loaded=null;autoBpu()}},function(){setMsg("Gagal menghapus.","er")})}})}
 function progress(t){
 let j=t.d.f.jenis,d=J[j].docs,n=d.filter((_,i)=>t.d.chk?.[j+i]).length
 return (n===d.length?'Lengkap':'Belum lengkap')+' ('+n+'/'+d.length+')'
@@ -655,11 +804,15 @@ return a
 for(let id of ['q','periode','status'])$(id).oninput=hist
 $('cetak').onclick=()=>{$('paper').textContent='';document.body.classList.add('rekap');window.print()}
 window.onafterprint=()=>{document.body.classList.remove('rekap');doc()}
-$('backup').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(lget())],{type:'application/json'}));a.download='LPJ-BOS.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+$('backup').onclick=async()=>{const o=lget();try{for(const d of Object.values(o))if(d.f.album){d.photos=await photoDB(d.f.album);if(!validAlbum(d.photos))throw Error()}}catch{return alert('Foto tidak terbaca. Cadangan belum dibuat.')}let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));a.download='LPJ-BOS.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 $('restore').onchange=async function(){
 try{let o=JSON.parse(await this.files[0].text())
 if(!o||!Object.keys(o).length||!Object.entries(o).every(([k,d])=>/^t[0-9]+$/.test(k)&&Object.hasOwn(J,d.f.jenis)&&Number.isFinite(d.nom)&&Object.values(d.f).every(x=>typeof x==='string'||typeof x==='boolean')))throw Error()
-if(confirm('Ganti seluruh riwayat dengan '+Object.keys(o).length+' transaksi dari cadangan?')){if(!lput(o))throw Error();location.reload()}
+for(const d of Object.values(o))if((d.f.album||d.photos)&&!validAlbum(d.photos))throw Error()
+if(confirm('Ganti seluruh riwayat beserta foto dengan '+Object.keys(o).length+' transaksi dari cadangan?')){const before=lget(),added=[]
+try{for(const d of Object.values(o))if(d.photos){const key=crypto.randomUUID();await photoDB(key,d.photos);added.push(key);d.f.album=key;delete d.photos}
+if(!lput(o))throw Error()}catch(e){added.forEach(forgetAlbum);throw e}
+await Promise.allSettled(Object.values(before).filter(d=>d.f.album).map(d=>photoDB(d.f.album,null)));location.reload()}
 }catch{alert('Cadangan tidak valid atau penyimpanan gagal.')}this.value=''
 }
 $("simpan").onclick=simpan;$("baru").onclick=baru;
