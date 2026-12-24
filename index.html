@@ -125,10 +125,16 @@ article h3{font-size:clamp(13px,2vw,16px);margin:0 0 12px}
 #tripFields{margin-top:16px}#staffCount{background:#ddf6eb;color:#065848;padding:10px;border-radius:8px}
 .doc .trip{table-layout:fixed;font-size:11pt;margin:10px 0}.doc .trip td{vertical-align:top;overflow-wrap:anywhere;padding:4px;line-height:1.12}.doc .bare td{border:none}.trip tr{break-inside:avoid}.dots{white-space:nowrap;overflow:hidden;margin:0;line-height:2}
 @media print{.doc.travel{overflow:visible;font-size:12pt;line-height:1.18}.doc.travel .trip td{padding:3px}.travel [style*="page-break-after"]{margin:0!important;border:0!important;height:0}}
+</style><style>
+header.noprint>b:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+#exitApp{display:inline-flex;align-items:center;gap:6px;flex:none;background:white;color:#006752;border:1px solid #97c7bc;border-radius:10px;padding:10px 13px;font:bold 14px Arial;cursor:pointer}
+#exitApp:hover{background:#ddf5ed}
+#exitApp svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+@media(max-width:600px){header .roleName{display:none}}
 </style></head>
 <body>
 <main><aside class="noprint"><strong><svg viewBox="0 0 24 24"><path d="M1 8L12 2 23 8 12 14Z M5 11V18Q12 23 19 18V11 M22 9V16"/></svg> LPJ BOS</strong><small>RUANG KERJA</small><span data-go="home"><svg viewBox="0 0 24 24"><path d="M3 3H10V10H3Z M14 3H21V10H14Z M3 14H10V21H3Z M14 14H21V21H14Z"/></svg> Beranda</span><span data-go="entry"><svg viewBox="0 0 24 24"><path d="M3 5H20V20H3Z M3 8H20 M20 12H14V16H20"/></svg> Transaksi</span><span data-go="docs"><svg viewBox="0 0 24 24"><path d="M5 2H14L20 8V22H5Z M14 2V8H20 M9 12H16 M9 16H16"/></svg> Dokumen</span><span data-go="arsip"><svg viewBox="0 0 24 24"><path d="M4 3V21H22 M9 16V10 M14 16V5 M19 16V8"/></svg> Rekap LPJ</span><span data-go="agenda"><svg viewBox="0 0 24 24"><path d="M2 5H22V19H2Z M2 5L12 13 22 5"/></svg> Agenda Surat</span><span data-go="refs"><svg viewBox="0 0 24 24"><path d="M4 3H19V21H4Z M8 3V21 M11 8H16 M11 12H16"/></svg> Referensi ARKAS</span><small>PENGATURAN</small><span data-go="profile"><svg viewBox="0 0 24 24"><path d="M1 8L12 2 23 8 12 14Z M5 11V18Q12 23 19 18V11 M22 9V16"/></svg> Profil sekolah</span></aside>
-<section><header class="noprint"><b><svg viewBox="0 0 24 24"><path d="M1 8L12 2 23 8 12 14Z M5 11V18Q12 23 19 18V11 M22 9V16"/></svg> <span id="topname"></span></b><b>Bendahara <em>BS</em></b></header>
+<section><header class="noprint"><b><svg viewBox="0 0 24 24"><path d="M1 8L12 2 23 8 12 14Z M5 11V18Q12 23 19 18V11 M22 9V16"/></svg> <span id="topname"></span></b><b class="roleName">Bendahara <em>BS</em></b><button type="button" id="exitApp" title="Kembali ke halaman pembuka"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 4H4v16h6M10 12h11m-5-5 5 5-5 5"/></svg>Keluar</button></header>
 <div data-page="agenda" id="agenda" class="noprint">
 <hgroup><h1>Agenda Surat BOS</h1><button class="on" id="agNew">＋ Catat surat</button></hgroup>
 <div class="card">
@@ -23185,7 +23191,7 @@ nav svg{background:#007b61;color:white;margin-right:4px;padding:8px}
 <footer><article><b><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M2 21h20M5 21V9l7-6 7 6v12M10 21v-6h4v6M12 9v2"/></svg>Profil sekolah</b>Isi identitas sekolah, kepala sekolah, dan bendahara.</article><article><b><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M21 8H5a2 2 0 010-4h13v4M3 6v12q0 2 2 2h16V8M21 12h-6v4h6"/></svg>Transaksi BOS</b>Pilih kode rekening ARKAS dan lampirkan bukti belanja.</article><article><b><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M14 2H5v20h14V7zM14 2v6h5M8 14l3 3 5-5"/></svg>Dokumen LPJ</b>Periksa berkas yang kurang dan unduh dokumen Word.</article></footer></dialog>`
 const dialog=root.querySelector('dialog')
 root.querySelectorAll('button').forEach(button=>button.onclick=()=>dialog.close())
-dialog.onclose=()=>host.remove()
+document.getElementById('exitApp').onclick=()=>{dialog.showModal();dialog.scrollTop=0}
 dialog.showModal()
 })()
 </script>
