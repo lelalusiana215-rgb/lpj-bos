@@ -154,7 +154,7 @@ article h3{font-size:clamp(13px,2vw,16px);margin:0 0 12px}
 <div class="row2"><div><label>Tempat kegiatan / tujuan</label><input id="tempat"></div><div><label>Jam</label><input id="jam" placeholder="08.00 WIB"></div></div>
 <div class="row2"><div><label>Tanggal selesai (jika lebih dari 1 hari)</label><input type="date" id="tgl2"></div><div><label>Nomor surat</label><input id="nosur" placeholder="421/…/2026"></div></div>
 <label>Daftar nama (satu per baris: Nama; Jabatan; NIP)</label><textarea id="nama" rows="4" placeholder="Nama; Guru Kelas; NIP"></textarea>
-<label>Cara pembayaran</label>
+<div id="people" hidden><h3>Peserta perjalanan dinas</h3><p>Peserta pertama menjadi pelaksana utama. Kosongkan semua nominal untuk membagi biaya sama rata.</p><div id="rowsSPD"></div><button type="button" id="addSPD">+ Tambah peserta</button><p id="warnSPD" style="color:#994200" role="status"></p></div><label>Cara pembayaran</label>
 <select id="bayar"><option value="tunai">Tunai</option><option value="bosp">Transfer dari rekening BOSP</option><option value="pribadi">Transfer ke/dari rekening pribadi</option></select>
 <div id="extra"></div><div id="tripFields" hidden></div>
 <div id="oldProfile" hidden><p>Transaksi ini memakai identitas sekolah saat disimpan.</p><button id="applyProfile">Gunakan profil terbaru</button></div><div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button id="simpan" class="on">Simpan transaksi</button><button data-go="docs">Lihat dokumen →</button><button id="baru">Transaksi baru</button></div><div id="msg" class="mut" style="margin-top:6px"></div>
@@ -209,6 +209,10 @@ $('tripFields').oninput=()=>render()
 function staff(){
  const a=nm()
  if(!a.length&&V('penyedia').trim())a.push({n:V('penyedia').trim()})
+ for(const u of a){
+ if(u.n.trim().toLowerCase()===V('ks').trim().toLowerCase()&&(!u.nip||!V('nipKS')||u.nip===V('nipKS'))){
+ u.j ||= 'Kepala Sekolah';u.rank ||= V('headRank');u.nip ||= V('nipKS')
+ }}
  return a
 }
 function longDate(v,day=false){return v?new Date(v+'T00:00:00').toLocaleDateString('id-ID',day?{weekday:'long'}:{day:'numeric',month:'long',year:'numeric'}):'……………'}
@@ -229,11 +233,11 @@ function travel(key){
  const front=kop()+'<p style="text-align:right">Lembar Ke : 1</p>'+jd('SURAT PERINTAH PERJALANAN DINAS','Nomor : '+dot(V('noSPD')))+table([5,42,27,26],[
  pair('1.','Pejabat Berwenang yang memberi perintah','Kepala '+sch),
  pair('2.','Nama/NIP Pegawai yang diperintah',dot(x.n)+'<br>NIP. '+dot(x.nip,'–')),
- pair('3.','a. Pangkat dan Golongan<br>b. Jabatan Instansi<br>c. Tingkat Biaya Perjalanan Dinas','a. '+dot(x.rank)+'<br>b. '+dot(x.j)+'<br>c. '+dot(V('level'))),
+ pair('3.','a. Pangkat dan Golongan<br>b. Jabatan Instansi<br>c. Tingkat Biaya Perjalanan Dinas','a. '+dot(x.rank,'–')+'<br>b. '+dot(x.j,'–')+'<br>c. '+dot(V('level'))),
  pair('4.','Maksud Perjalanan Dinas',why),pair('5.','Alat angkutan yang digunakan',dot(V('vehicle'))),
  pair('6.','a. Tempat Berangkat<br>b. Tempat Tujuan','a. '+from+'<br>b. '+goal),
  pair('7.','a. Lama Perjalanan Dinas<br>b. Tanggal Berangkat<br>c. Tanggal Harus Kembali','a. '+lama()+'<br>b. '+start+'<br>c. '+end),
- ['8.','Pengikut : Nama','NIP','Keterangan'],...(a.length>1?a.slice(1).map((u,i)=>['',(i+1)+'. '+esc(u.n),dot(u.nip,'–'),dot(u.j,'–')]):[['','–','–','–']]),
+ ['8.','Pengikut : Nama','NIP','Pangkat / Jabatan'],...(a.length>1?a.slice(1).map((u,i)=>['',(i+1)+'. '+esc(u.n),dot(u.nip,'–'),dot(u.rank,'–')+'<br>'+dot(u.j,'–')]):[['','–','–','–']]),
  pair('9.','Pembebanan Anggaran<br>a. Instansi<br>b. Kode Rekening Anggaran','<br>a. '+dot(V('fund'),sch)+'<br>b. '+code),pair('10.','Keterangan lain-lain<br>Kode Rekening',dot(V('notes'))+'<br>'+code)])+
  sign('Dikeluarkan di : '+city+'<br>Tanggal : '+longDate(V('spdDate')||V('issued'))+'<br><br>Kepala Sekolah<br>'+sch+','+gap+ks+'<br>'+rank+kn)
  const blank=gap+'………………………………<br>NIP. ………………………',head='Kepala '+sch+','+gap+ks+kn
@@ -261,7 +265,48 @@ if(j==="ekskul")h='<label>Jumlah pertemuan</label><input type="number" id="jmj" 
 if(j==="narsum")h='<label>Jumlah jam</label><input type="number" id="jmj" min="1" value="2"><label>Status narasumber</label><select id="stt"><option value="lain">Narasumber lain</option><option value="pengawas">Pengawas sekolah</option></select><label>Tarif PPh 21 narasumber</label><select id="gol"><option value="5">Non ASN / ASN Gol 3 (5%)</option><option value="15">ASN Gol 4 (15%)</option></select>';
 $("extra").innerHTML=h;var a=$("tamu"),b=$("jml");if(a)a.onchange=render;if(b)b.oninput=render;["jmj","stt","gol","hari","tot","sbl","jns","upd","kat"].forEach(function(i){var e=$(i);if(e){e.oninput=render;e.onchange=render}})}
 function fl(c,t){return '<div class="fl '+c+'">'+t+'</div>'}
+
+function addPerson(data=[]){
+ const row=document.createElement('div'),box=$('rowsSPD')
+ row.style.cssText='border:1px solid #cddfdb;padding:12px;border-radius:12px;margin:10px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr));gap:8px'
+ ;['Nama peserta','Jabatan','NIP (opsional)','Nominal (Rp)','Pangkat / Golongan'].forEach((txt,i)=>{
+ const label=document.createElement('label'),el=document.createElement('input')
+ label.textContent=txt
+ el.value=data[i]||''
+ if(i===4)el.placeholder='Penata, III/c'
+ if(i===3)el.inputMode='numeric'
+ label.append(el);row.append(label)
+ })
+ const del=document.createElement('button');del.type='button';del.textContent='Hapus peserta'
+ del.onclick=()=>{row.remove();if(!box.children.length)addPerson();writePeople()}
+ row.append(del);box.append(row)
+}
+function writePeople(){
+ const rows=[...$('rowsSPD').children].map(r=>[...r.querySelectorAll('input')].map(e=>e.value.replaceAll(';',',').trim()))
+ $('nama').value=rows.filter(r=>r.some(Boolean)).map(r=>r.join(';')).join('\n')
+ $('people').dataset.source=V('nama')
+ $('nama').dispatchEvent(new Event('input',{bubbles:true}))
+}
+$('addSPD').onclick=()=>{addPerson();$('rowsSPD').lastChild.querySelector('input').focus()}
+$('rowsSPD').oninput=writePeople
+function syncPeople(){
+ const box=$('people'),active=V('jenis')==='dinas'
+ box.hidden=!active
+ if(!active){delete box.dataset.source;return}
+ $('nama').style.display=$('nama').previousElementSibling.style.display='none'
+ if(box.dataset.source!==V('nama')){
+ box.dataset.source=V('nama');$('rowsSPD').replaceChildren()
+ V('nama').split('\n').filter(l=>l.trim()).forEach(l=>addPerson(l.split(';').map(x=>x.trim())))
+ if(!$('rowsSPD').children.length)addPerson()
+ }
+ const first=$('rowsSPD').querySelector('input')
+ first.placeholder=V('penyedia')||'Nama lengkap'
+ const missing=staff().filter(u=>!u.rank||!u.j).map(u=>u.n)
+ $('warnSPD').textContent=missing.length?'Lengkapi jabatan dan pangkat untuk '+missing.join(', ')+'. Isi tanda – jika tidak berlaku.':''
+}
 function render(){
+ syncPeople()
+
 if($('staffCount'))$('staffCount').textContent=staff().length?'1 SPPD · '+(staff().length-1)+' pengikut · '+staff().length+' LPT':'Isi daftar petugas untuk membuat LPT per orang.';
 
 var j=$("jenis").value,n=+$("nom").value||0,by=$("bayar").value,h="",rk=getRek();
@@ -301,7 +346,7 @@ var cur={barang:0,konsumsi:0,dinas:0,daya:0,cetak:0,narsum:0,ekskul:0,guru:0,tuk
 function V(i){return $(i).value}
 function amts(){var a=nm(),t=+V("nom")||0,ex=a.some(function(x){return x.amt>0});if(ex)return a.map(function(x){return x.amt||0});var k=a.length||1,b=Math.floor(t/k);return a.map(function(x,i){return i===0?t-b*(k-1):b})}
 function dot(x,d){return x?esc(x):(d===undefined?"……………":d)}
-function nm(){return V("nama").split("\n").map(function(l){var p=l.split(";").map(function(x){return x.trim()});return {n:p[0],j:p[1]||"",nip:p[2]||"",rank:p[4]||"",amt:+((p[3]||"").replace(/\D/g,""))||0}}).filter(function(x){return x.n})}
+function nm(){return V("nama").split("\n").filter(l=>l.trim()).map(function(l,i){var p=l.split(";").map(function(x){return x.trim()});return {n:p[0]||(V('jenis')==='dinas'&&i===0?V('penyedia').trim():''),j:p[1]||"",nip:p[2]||"",rank:p[4]||"",amt:+((p[3]||"").replace(/\D/g,""))||0}}).filter(function(x){return x.n})}
 function hr(){var a=V("tgl");if(!a)return "……";var f=function(v){return new Date(v+"T00:00:00").toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"})},b=(V("jenis")==="dinas"||V("jenis")==="tukang")?V("tgl2"):"";return b&&b!==a?f(a)+" s.d. "+f(b):f(a)}
 function lama(){var a=V("tgl"),b=((V("jenis")==="dinas"||V("jenis")==="tukang")?V("tgl2"):"")||a;return a?(Math.round((new Date(b)-new Date(a))/864e5)+1)+" hari":"……"}
 function sk(){return esc(V("sek")||"Sekolah")}
@@ -382,8 +427,8 @@ function simpan(){if(!V("tgl")||!V("uraian").trim()||!Number.isSafeInteger(+V("n
 var id="t"+pad(n,4);if(TRX.some(function(t){return t.id===id})&&loaded!==id){setMsg("Nomor BPU ini sudah dipakai transaksi lain. Ubah nomor atau muat transaksi tersebut.","er");return}
 if(LOCAL||!COL){var o=lget();if(loaded&&loaded!==id)delete o[loaded];o[id]=collect();if(!lput(o)){setMsg("Penyimpanan di perangkat ini tidak tersedia pada browser Anda.","er");return}loaded=id;dirty=false;jumpToSaved=true;lload();setMsg("Tersimpan di perangkat ini: "+V("bpu"),"ok");return}
 COL.doc(id).set(collect()).then(function(){loaded=id;setMsg("Tersimpan di akun Anda: "+V("bpu"),"ok")},function(){useLocal();simpan()})}
-function loadTrx(t){chk={};var f=t.d.f||{};$("jenis").value=f.jenis||"barang";extra();fillRek();layout();FIELDS.forEach(function(i){if(i!=="jenis")$(i).value=f[i]||""});if($("jml"))$("jml").value=f.jml||10;if($("tamu"))$("tamu").checked=!!f.tamu;if($("jmj")){$("jmj").value=f.jmj||2;if($("stt"))$("stt").value=f.stt||"lain";if($("gol"))$("gol").value=f.gol||"5";if($("hari"))$("hari").value=f.hari||""}if($("upd"))$("upd").value=f.upd||"";if($("kat"))$("kat").value=f.kat||"buku";if($("tot")){$("tot").value=f.tot||"";$("sbl").value=f.sbl||"";if($("jns"))$("jns").value=f.jns||"negeri"}Object.keys(chk).forEach(function(k){if(k.indexOf($("jenis").value)===0)delete chk[k]});Object.keys(t.d.chk||{}).forEach(function(k){chk[k]=true});loaded=t.id;profileNotice();$("bpu").dataset.t=1;setMsg("Dimuat: "+(f.bpu||t.id),"ok");render();window.scrollTo(0,0)}
-function baru(){if(!discard())return;dirty=false;loaded=null;tripFields.forEach(([id])=>$(id).value="");extra();["tgl","tgl2","nom","uraian","penyedia","tempat","jam","nosur","nama","rek"].forEach(function(i){$(i).value=""});delete $("bpu").dataset.t;chk={};if($("jml"))$("jml").value=10;if($("tamu"))$("tamu").checked=false;$("bpu").value="";autoBpu();setMsg("");readSchool();render()}
+function loadTrx(t){delete $('people').dataset.source;chk={};var f=t.d.f||{};$("jenis").value=f.jenis||"barang";extra();fillRek();layout();FIELDS.forEach(function(i){if(i!=="jenis")$(i).value=f[i]||""});if($("jml"))$("jml").value=f.jml||10;if($("tamu"))$("tamu").checked=!!f.tamu;if($("jmj")){$("jmj").value=f.jmj||2;if($("stt"))$("stt").value=f.stt||"lain";if($("gol"))$("gol").value=f.gol||"5";if($("hari"))$("hari").value=f.hari||""}if($("upd"))$("upd").value=f.upd||"";if($("kat"))$("kat").value=f.kat||"buku";if($("tot")){$("tot").value=f.tot||"";$("sbl").value=f.sbl||"";if($("jns"))$("jns").value=f.jns||"negeri"}Object.keys(chk).forEach(function(k){if(k.indexOf($("jenis").value)===0)delete chk[k]});Object.keys(t.d.chk||{}).forEach(function(k){chk[k]=true});loaded=t.id;profileNotice();$("bpu").dataset.t=1;setMsg("Dimuat: "+(f.bpu||t.id),"ok");render();window.scrollTo(0,0)}
+function baru(){delete $('people').dataset.source;if(!discard())return;dirty=false;loaded=null;tripFields.forEach(([id])=>$(id).value="");extra();["tgl","tgl2","nom","uraian","penyedia","tempat","jam","nosur","nama","rek"].forEach(function(i){$(i).value=""});delete $("bpu").dataset.t;chk={};if($("jml"))$("jml").value=10;if($("tamu"))$("tamu").checked=false;$("bpu").value="";autoBpu();setMsg("");readSchool();render()}
 function hist(){var h="";rekap().slice().reverse().forEach(function(t){var f=t.d.f||{};h+='<div class="chk"><div style="flex:1;color:var(--tx)"><b>'+esc(f.bpu||t.id)+'</b> · '+esc(f.uraian||"(tanpa uraian)")+'<br><span class="mut">'+progress(t)+" · "+esc(f.sek||"")+' · '+esc(f.tgl||"-")+' · '+rp(t.d.nom||0)+'</span></div><button data-m="'+t.id+'">Muat</button><button data-x="'+t.id+'">Hapus</button></div>'});
 $("hist").innerHTML='<div class="mut" style="margin-bottom:6px">Penyimpanan: '+(LOCAL?"di perangkat ini saja (tidak ikut berpindah ke perangkat lain)":COL?"di akun Claude Anda":"belum aktif")+'</div>'+(h||"Tidak ada transaksi untuk ditampilkan.");
 [].forEach.call($("hist").querySelectorAll("button"),function(b){b.onclick=function(){var id=b.dataset.m||b.dataset.x,t=TRX.filter(function(x){return x.id===id})[0];if(!t)return;if(b.dataset.m){openRecord(t);return}
